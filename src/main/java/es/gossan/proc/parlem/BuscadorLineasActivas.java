@@ -1,0 +1,81 @@
+package es.gossan.proc.parlem;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Vector;
+
+import org.joda.time.format.DateTimeFormat;
+import org.joda.time.format.DateTimeFormatter;
+
+import com.jcraft.jsch.Channel;
+import com.jcraft.jsch.JSchException;
+import com.jcraft.jsch.Session;
+import com.jcraft.jsch.SftpException;
+
+public class BuscadorLineasActivas {
+
+    /*
+     * This is very bad practice and should NOT be used in production.
+     */
+
+    public static void main(String[] args) throws JSchException, SftpException {
+
+        Channel channel = null;
+        Session session = null;
+        try {
+
+            DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
+            Connection connOra;
+            String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@127.0.0.1:1521:XE";
+
+            connOra = DriverManager.getConnection(strConexionOra);
+            connOra.setAutoCommit(true);
+
+            PreparedStatement pstmtSubscription = connOra.prepareStatement(
+                    "select * from DWH_SUBSCRIPTION where init_date is not null and end_date is null and status_id in (7,3,10) and id_product not in ('501','502','504','505','506','508','510','513','525','526','530','531','573','574','575','5004','5025','5040')");
+            PreparedStatement pstmtClientes = connOra.prepareStatement(
+                    "select * from CC_ABONADOS a where TXT_TERMiNaL=? and fec_instalacion is not null  and cod_sec in (select max(cod_sec) from cc_abonados b where b.cod_abonado=a.cod_abonado)");
+
+            PreparedStatement oPrep = connOra.prepareStatement("TRUNCATE TABLE DWH_LINEAS_NO_ALTA");
+            oPrep.executeUpdate();
+
+            oPrep = connOra.prepareStatement("INSERT INTO DWH_LINEAS_NO_ALTA (  MSISDN, INIT_DATE)   VALUES ( ?, ? )");
+
+            DateTimeFormatter fmt = DateTimeFormat.forPattern("dd/MM/yyyy HH:mm:ss");
+
+            // OkHttpClient client = new OkHttpClient.Builder().build();
+
+            Vector<String> oV = new Vector<String>();
+
+            ResultSet rs = pstmtSubscription.executeQuery();
+            while (rs.next()) {
+                pstmtClientes.setString(1, rs.getString("MSISDN"));
+                // if (!oFExis.exists())
+                ResultSet rsC = pstmtClientes.executeQuery();
+                // System.out.println(rs.getString("MSISDN") + ";" + rs.getString("PRODUCT_NAME") + ";");
+                if (!rsC.next()) {
+                    String sNIFCIF = null;
+                    // System.out.println("Dentro");
+
+                    oPrep.setString(1, rs.getString("MSISDN"));
+                    oPrep.setString(2, rs.getString("INIT_DATE"));
+                    oPrep.executeUpdate();
+
+                    System.out.println(rs.getString("MSISDN") + ";" + rs.getString("PRODUCT_NAME") + ";" + sNIFCIF);
+
+                } else {
+                    // System.out.println("La encuentra");
+                }
+                rsC.close();
+            }
+            rs.close();
+
+        } catch (SQLException op) {
+            op.printStackTrace();
+        }
+    }
+
+}
