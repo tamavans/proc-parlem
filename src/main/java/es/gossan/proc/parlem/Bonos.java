@@ -15,20 +15,16 @@ import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
-import com.jcraft.jsch.Channel;
-import com.jcraft.jsch.JSchException;
-import com.jcraft.jsch.Session;
-import com.jcraft.jsch.SftpException;
 
 public class Bonos {
 
-    static PreparedStatement pstmtAno;
+
     static PreparedStatement pstmtSql;
 
-    public static void main(String[] args) throws JSchException, SftpException {
+    public static void main(String[] args)  {
 
-        Channel channel = null;
-        Session session = null;
+
+
         try {
 
             DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
@@ -57,7 +53,7 @@ public class Bonos {
             PreparedStatement pstDWHSubscriptorBajas = connOra.prepareStatement(
                     "select * from dwh_subscription where msisdn=?  and end_date is not null and (id_product!='5004' and id_product!='5025' and id_product!='5040')");
 
-            PreparedStatement stA = connOra.prepareStatement(selAbos);
+
             PreparedStatement stI = connOra.prepareStatement(intCargo);
 
             TreeSet<String> oM = new TreeSet<String>();
@@ -95,8 +91,8 @@ public class Bonos {
                             // 1a.extractFile(fh, os);
                             // 1os.close();
                             DateTimeFormatter fmt = DateTimeFormat.forPattern("dd/MM/yyyy HH:mm:ss");
-                            DateTime dtdesde = new DateTime(2021, 10, 01, 0, 0, 0);
-                            DateTime dtHasta = new DateTime(2021, 11, 01, 0, 0, 0);
+                            DateTime dtdesde = new DateTime(2021, 11, 01, 0, 0, 0);
+                            DateTime dtHasta = new DateTime(2021, 12, 01, 0, 0, 0);
                             DateTime dtHastaNull = new DateTime(2030, 12, 01, 0, 0, 0);
 
                             // 1if (fh.getFileNameString().trim().contains("DWH_SUBSCRIPTION"))
@@ -191,10 +187,10 @@ public class Bonos {
                     if (sSubsCriptor == null) {
                         pstDWHSubscriptorBajas.setString(1, rsA.getString("TXT_TERMINAL"));
                         ResultSet rsDWHSB = pstDWHSubscriptorBajas.executeQuery();
-                        DateTime dtMayor = new DateTime(2021, 10, 01, 0, 0, 0);
+                        DateTime dtMayor = new DateTime(2021, 11, 01, 0, 0, 0);
                         while (rsDWHSB.next()) {
                             // bajas++;
-                            DateTime fDesde = new DateTime(2021, 11, 01, 0, 0, 0);
+                            DateTime fDesde = new DateTime(2021, 12, 01, 0, 0, 0);
                             DateTimeFormatter formatter = DateTimeFormat.forPattern("dd/MM/yyyy HH:mm:ss");
                             DateTime dt = formatter.parseDateTime(rsDWHSB.getString("END_DATE"));
                             // System.out.println(dt.toString() + " " + fDesde.toString());
@@ -263,7 +259,7 @@ public class Bonos {
                                 stI.setInt(4, 1);
 
                                 stI.setString(5, oZalma[3]);
-                                stI.setString(6, "11021");
+                                stI.setString(6, "11121");
                                 stI.setInt(7, 1000);
 
                                 stI.setString(8, oZalma[0]);
