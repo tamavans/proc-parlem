@@ -2,11 +2,10 @@ package es.gossan.proc.parlem.pim;
 
 import java.io.IOException;
 import java.security.cert.CertificateException;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
+import java.text.SimpleDateFormat;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.HostnameVerifier;
@@ -92,13 +91,17 @@ public class GetPIM {
             DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
 
             conn = DriverManager.getConnection(args[0]);
-            conn.setAutoCommit(false);
+            conn.setAutoCommit(true);
 
             OkHttpClient client = generateDefaultOkHttp();
 
             Request request3a = new Request.Builder().url(
-                    "https://k-api.parlem.com/catalog/api/company/Parlem/trademark/Parlem/languages/es/rates?onlyProductive=false&onlyActive=false&inWindow=false")
-                    .addHeader("x-ParlemApiKey", "iYXPtNMw4CpFI0ofinTWVLsx9ywzEf0fYQ==").build();
+                     //https://dev-api.parlem.com/catalog/api/companies/Parlem/trademarks/Parlem/languages/es/rates?onlyProductive=false&onlyActive=false&inWindow=false
+                    "https://dev-api.parlem.com/catalog/api/companies/Parlem/trademarks/Parlem/languages/es/rates?onlyProductive=false&onlyActive=false&inWindow=false")
+                    .addHeader("x-ParlemApiKey", "upJJQ/MAYN6xFW/TAwtlKCfhSxSdsjD5CA==").build();
+   //         Request request3a = new Request.Builder().url(
+    //                        "https://k-api.parlem.com/catalog/api/company/Parlem/trademark/Parlem/languages/es/rates?onlyProductive=false&onlyActive=false&inWindow=false")
+     //               .addHeader("x-ParlemApiKey", "iYXPtNMw4CpFI0ofinTWVLsx9ywzEf0fYQ==").build();
 
             Response response = client.newCall(request3a).execute();
 
@@ -123,7 +126,7 @@ public class GetPIM {
                     "INSERT INTO PR_SERVICIO_PARLEM_PIM ( COD_PIM, COD_SERVICIO, COD_SERVICIO_PROMO,   FEC_DESDE, FEC_HASTA, IMP_SERVICIO,   IMP_SERVICIO_PROMO, IND_MONTO_PORCENTAJE, NUM_MESES_PROMO)   VALUES ( ?, ?, null, ?,?, ?, null, null,null )");
 
             String sRespuesta = response.body().string();
-            System.out.println("RES " + response.toString() + " # " + sRespuesta);
+            System.out.println("RES " + response.toString() + " # " + sRespuesta);
 
             JSONParser parser = new JSONParser();
 
@@ -154,80 +157,107 @@ public class GetPIM {
                     int iCodConceptoIni = 0;
                     JSONObject invoice = (JSONObject) o1.get("invoice");
                     JSONObject timeWindow = (JSONObject) o1.get("timeWindow");
-                    for (int j = 0; j < 4; j++) {
-                        ResultSet rsSeq = psSeqCon.executeQuery();
-                        int iCodConcepto = 0;
-                        while (rsSeq.next())
-                            iCodConcepto = rsSeq.getInt(1);
-                        rsSeq.close();
+                    JSONObject finalPrice = (JSONObject) o1.get("finalPrice");
+                    String sNameProduct = (String) invoice.get("nameProduct");
+                    Double oD1 = (Double) finalPrice.get("priceWithoutVATFinal");
 
-                        if (iCodConceptoIni == 0)
-                            iCodConceptoIni = iCodConcepto;
-                        psIc.setInt(1, iCodConcepto);
 
-                        if (j == 0) {
-                            psIc.setString(2, (String) invoice.get("nameProduct"));
-                            psIc.setInt(3, (Integer) null);
-                            psIc.setInt(4, 3);
-                            psIc.setInt(5, 1);
-                            psIc.setInt(6, 1);
-                        } else if (j == 1) {
-                            psIc.setString(2, "Devolució " + (String) invoice.get("nameProduct"));
-                            psIc.setInt(3, iCodConceptoIni);
-                            psIc.setInt(4, 3);
-                            psIc.setInt(5, 0);
-                            psIc.setInt(6, 3);
-                        } else if (j == 2) {
-                            psIc.setString(2, "Descompte " + (String) invoice.get("nameProduct"));
-                            psIc.setInt(3, iCodConceptoIni);
-                            psIc.setInt(4, 2);
-                            psIc.setInt(5, 0);
-                            psIc.setInt(6, 3);
-                        } else {
-                            psIc.setString(2, "Dev. Descompte " + (String) invoice.get("nameProduct"));
-                            psIc.setInt(3, iCodConceptoIni);
-                            psIc.setInt(4, 2);
-                            psIc.setInt(5, 1);
-                            psIc.setInt(6, 1);
-                        }
-                        psIc.executeUpdate();
-                        psConGrs.setInt(1, iCodConcepto);
-                        psConGrs.executeUpdate();
+                    SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
+                    java.util.Date oDesde = null;
+                    java.util.Date oHasta = null;
+                    try {
+                        System.out.println((String) timeWindow.get("startDate"));
+                         oDesde = inputFormat.parse((String) timeWindow.get("startDate"));
+                        oHasta = inputFormat.parse((String) timeWindow.get("endDate"));
+                    }catch (java.text.ParseException o)
+                    {
+
                     }
 
-                    // Damos de alta el servicio
-                    ResultSet rsSeq = psSeqSer.executeQuery();
-                    int iCodServicio = 0;
-                    while (rsSeq.next())
-                        iCodServicio = rsSeq.getInt(1);
-                    rsSeq.close();
+                    System.out.println(sNameProduct+" "+oD1+" "+oDesde+" "+oHasta);
 
-                    // Dar de alta el mk_servicio
-                    psServicio.setInt(1, iCodConceptoIni);
-                    psServicio.setInt(2, iCodConceptoIni + 1);
-                    psServicio.setInt(3, iCodConceptoIni + 2);
-                    psServicio.setInt(4, iCodConceptoIni + 3);
-                    psServicio.setString(5, (String) invoice.get("nameProduct"));
-                    psServicio.setInt(6, iCodServicio);
-                    psServicio.executeUpdate();
+                    if (sNameProduct != null && oD1 != null && oDesde != null && oHasta != null) {
 
-                    // Damos de alta mk_paquete_Servicio
+                        for (int j = 0; j < 4; j++) {
+                            ResultSet rsSeq = psSeqCon.executeQuery();
+                            int iCodConcepto = 0;
+                            while (rsSeq.next())
+                                iCodConcepto = rsSeq.getInt(1);
+                            rsSeq.close();
 
-                    // psPakServ.setDouble(1, x);
-                    psPakServ.setInt(2, iCodServicio);
-                    psPakServ.executeUpdate();
+                            if (iCodConceptoIni == 0)
+                                iCodConceptoIni = iCodConcepto;
+                            psIc.setInt(1, iCodConcepto);
 
-                    // Damos de alta el registro PR
-                    psPR.setString(1, sPimCode);
-                    psPR.setInt(1, iCodServicio);
-                    // psPR.setDate(3, (String) timeWindow.get("startDate"));
-                    // psPR.setDate(4, (String) timeWindow.get("endDate"));
-                    Double oD = new Double((String) invoice.get("pvpWithVATFinal"));
-                    psPR.setDouble(5, oD / 1.21);
+
+                            if (j == 0) {
+                                psIc.setString(2, sNameProduct);
+                                psIc.setNull(3, Types.INTEGER);
+                                psIc.setInt(4, 3);
+                                psIc.setInt(5, 1);
+                                psIc.setInt(6, 1);
+                            } else if (j == 1) {
+                                psIc.setString(2, "Devolució " + sNameProduct);
+                                psIc.setInt(3, iCodConceptoIni);
+                                psIc.setInt(4, 3);
+                                psIc.setInt(5, 0);
+                                psIc.setInt(6, 3);
+                            } else if (j == 2) {
+                                psIc.setString(2, "Descompte " + sNameProduct);
+                                psIc.setInt(3, iCodConceptoIni);
+                                psIc.setInt(4, 2);
+                                psIc.setInt(5, 0);
+                                psIc.setInt(6, 3);
+                            } else {
+                                psIc.setString(2, "Dev. Descompte " + sNameProduct);
+                                psIc.setInt(3, iCodConceptoIni);
+                                psIc.setInt(4, 2);
+                                psIc.setInt(5, 1);
+                                psIc.setInt(6, 1);
+                            }
+                            psIc.executeUpdate();
+                            psConGrs.setInt(1, iCodConcepto);
+                            psConGrs.executeUpdate();
+                        }
+
+                        // Damos de alta el servicio
+                        ResultSet rsSeq = psSeqSer.executeQuery();
+                        int iCodServicio = 0;
+                        while (rsSeq.next())
+                            iCodServicio = rsSeq.getInt(1);
+                        rsSeq.close();
+
+                        // Dar de alta el mk_servicio
+                        psServicio.setInt(1, iCodConceptoIni);
+                        psServicio.setInt(2, iCodConceptoIni + 1);
+                        psServicio.setInt(3, iCodConceptoIni + 2);
+                        psServicio.setInt(4, iCodConceptoIni + 3);
+                        psServicio.setString(5, sNameProduct);
+                        psServicio.setInt(6, iCodServicio);
+                        psServicio.executeUpdate();
+
+                        // Damos de alta mk_paquete_Servicio
+
+
+
+                        psPakServ.setDouble(1, oD1);
+                        psPakServ.setInt(2, iCodServicio);
+                        psPakServ.executeUpdate();
+
+                        // Damos de alta el registro PR
+                        psPR.setString(1, sPimCode);
+                        psPR.setInt(2, iCodServicio);
+
+                         psPR.setDate(3, new java.sql.Date(oDesde.getTime()));
+                         psPR.setDate(4, new java.sql.Date(oHasta.getTime()));
+
+                        psPR.setDouble(5, oD1);
+                        psPR.executeUpdate();
+                    }
                 }
 
             }
-        } catch (IOException | ParseException | SQLException op) {
+        } catch (IOException  | SQLException | ParseException op ) {
             op.printStackTrace();
         }
     }

@@ -27,7 +27,7 @@ public class Bonos2 {
             connOra.setAutoCommit(true);
 
             String sQlsInt = "SELECT * FROM BI_ABONADOS a WHERE txt_TERMINAL=? and cod_sec=(select max(cod_sec) from bi_Abonados b where b.cod_Abonado=a.cod_Abonado) and (fec_hasta is null or "
-                    + "FEC_HASTA >= to_date('20211101','YYYYMMDD') and FEC_HASTA < to_date('20211201','YYYYMMDD'))";// and
+                    + "FEC_HASTA >= to_date('20220101','YYYYMMDD') and FEC_HASTA < to_date('20220201','YYYYMMDD'))";// and
                                                                                                                     // fec_desde<TO_DATE(?,'YYYY-MM-DD
                                                                                                                     // HH24:MI:SS') and
             // (fec_hasta>TO_DATE(?,'YYYY-MM-DD HH24:MI:SS') or fec_hasta is
@@ -41,7 +41,7 @@ public class Bonos2 {
                     "select * from cc_abonados where cod_cliente=? and cod_paquete not  in (10000,10001,10022,10023,12,10020,22) and length(txt_terminal)=9 and txt_terminal like '%' and fec_desde < sysdate and (fec_hasta is null or fec_hasta > sysdate) and fec_instalacion is not null  ");
 
             PreparedStatement pstFees = connOra.prepareStatement( // cod_cliente in (10166,10133) añado 32 y 124
-                    "select * from DWH_FEES where  (movement_type in (71,83,70,232,206,273,32,124) or movement_description like 'SVA%') and to_Date(movement_date,'YYYY-MM-DD HH24:MI:SS')>=to_Date('20211101','YYYYMMDD') and  to_Date(movement_date,'YYYY-MM-DD HH24:MI:SS')<to_Date('20211201','YYYYMMDD')");
+                    "select * from DWH_FEES where  (movement_type in (71,83,70,232,206,273,32,124) or movement_description like 'SVA%') and to_Date(movement_date,'YYYY-MM-DD HH24:MI:SS')>=to_Date('20220101','YYYYMMDD') and  to_Date(movement_date,'YYYY-MM-DD HH24:MI:SS')<to_Date('20220201','YYYYMMDD')");
 
             PreparedStatement pstDWHSubscriptor = connOra
                     .prepareStatement("select * from dwh_subscription where id_subscripcion=?  and end_date is null and init_date is not null ");
@@ -115,13 +115,14 @@ public class Bonos2 {
                     stI.setInt(4, 1);
 
                     stI.setString(5, sMov);
-                    stI.setString(6, "11121");
+                    stI.setString(6, "10121");
                     stI.setInt(7, 1000);
                     if (rs.getInt("movement_type") == 32 || rs.getInt("movement_type") == 124)
                         stI.setInt(7, 1001);
 
                     stI.setString(8, rs.getString("id_FEE"));
 
+                        System.out.println("Insert");
                     stI.executeUpdate();
                 }
                 rsAbo.close();

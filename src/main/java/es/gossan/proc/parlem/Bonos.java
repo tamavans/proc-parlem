@@ -91,8 +91,8 @@ public class Bonos {
                             // 1a.extractFile(fh, os);
                             // 1os.close();
                             DateTimeFormatter fmt = DateTimeFormat.forPattern("dd/MM/yyyy HH:mm:ss");
-                            DateTime dtdesde = new DateTime(2021, 11, 01, 0, 0, 0);
-                            DateTime dtHasta = new DateTime(2021, 12, 01, 0, 0, 0);
+                            DateTime dtdesde = new DateTime(2022, 01, 01, 0, 0, 0);
+                            DateTime dtHasta = new DateTime(2022, 02, 01, 0, 0, 0);
                             DateTime dtHastaNull = new DateTime(2030, 12, 01, 0, 0, 0);
 
                             // 1if (fh.getFileNameString().trim().contains("DWH_SUBSCRIPTION"))
@@ -187,10 +187,10 @@ public class Bonos {
                     if (sSubsCriptor == null) {
                         pstDWHSubscriptorBajas.setString(1, rsA.getString("TXT_TERMINAL"));
                         ResultSet rsDWHSB = pstDWHSubscriptorBajas.executeQuery();
-                        DateTime dtMayor = new DateTime(2021, 11, 01, 0, 0, 0);
+                        DateTime dtMayor = new DateTime(2022, 01, 01, 0, 0, 0);
                         while (rsDWHSB.next()) {
                             // bajas++;
-                            DateTime fDesde = new DateTime(2021, 12, 01, 0, 0, 0);
+                            DateTime fDesde = new DateTime(2022, 02, 01, 0, 0, 0);
                             DateTimeFormatter formatter = DateTimeFormat.forPattern("dd/MM/yyyy HH:mm:ss");
                             DateTime dt = formatter.parseDateTime(rsDWHSB.getString("END_DATE"));
                             // System.out.println(dt.toString() + " " + fDesde.toString());
@@ -259,7 +259,7 @@ public class Bonos {
                                 stI.setInt(4, 1);
 
                                 stI.setString(5, oZalma[3]);
-                                stI.setString(6, "11121");
+                                stI.setString(6, "10122");
                                 stI.setInt(7, 1000);
 
                                 stI.setString(8, oZalma[0]);
