@@ -15,7 +15,7 @@ public class Ajara1 {
 
             DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
             Connection connOra;
-            String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@127.0.0.1:1521:XE";
+            String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@127.0.0.1:1677:XE";
 
             connOra = DriverManager.getConnection(strConexionOra);
             connOra.setAutoCommit(true);
@@ -31,8 +31,8 @@ public class Ajara1 {
             PreparedStatement pstS1 = connOra.prepareStatement(
                     " select max(fec_desde)  from bi_Abonadoservicio where cod_abonado=?  and fec_hasta is null ");
 
-            PreparedStatement pstUp = connOra.prepareStatement("update bi_abonadoservicio set fec_hasta=? where cod_abonado=? and fec_desde != ?  and fec_hasta is null");
-            PreparedStatement pstUpCC = connOra.prepareStatement("update cc_abonado_servicio set fec_hasta=? where cod_abonado=? and fec_desde != ?  and fec_hasta is null");
+            PreparedStatement pstUp = connOra.prepareStatement("update bi_abonadoservicio set fec_hasta=? where cod_abonado=? and fec_desde != ?  and fec_hasta is null and cod_Servicio!=10351");
+            PreparedStatement pstUpCC = connOra.prepareStatement("update cc_abonado_servicio set fec_hasta=? where cod_abonado=? and fec_desde != ?  and fec_hasta is null and cod_Servicio!=10351");
             System.out.println("BBBB");
             ResultSet rs = pstmtSubscription.executeQuery();
             while (rs.next()) {

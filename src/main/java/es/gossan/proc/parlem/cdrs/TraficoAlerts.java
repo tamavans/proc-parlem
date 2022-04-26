@@ -142,7 +142,8 @@ public static void enviarcorreo(String sCadena)
                                     sCadena = sCadena + entry.getKey() + "Valor: " + entry.getValue() + System.lineSeparator();
                                     System.out.println("Key: " + entry.getKey() + ". Value: " + entry.getValue());
                             }
-                            enviarcorreo(sCadena);
+                            if (!sCadena.equals(""))
+                                enviarcorreo(sCadena);
                         }
                         // if (f1)
                     }

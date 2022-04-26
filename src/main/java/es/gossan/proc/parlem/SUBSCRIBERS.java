@@ -794,8 +794,26 @@ public class SUBSCRIBERS {
             TreeMap<String, cRegistro> oAbo, TreeMap<String, TreeSet<String>> mPaq, Connection con, PreparedStatement pInsCCAbo,
             PreparedStatement pInsBIAbo, PreparedStatement pInsCCSec, PreparedStatement pInsBISec, TreeSet<String> oS) throws SQLException {
 
+
         for (String treeKey : oAbo.keySet()) {
+
+            //Si a fecha de instalacion no es reciente, haces cambios sino te quedas con lo del tramitador
+            PreparedStatement pstGG = con.prepareStatement("Select 1 from cc_abonados where cod_abonado=? and fec_instalacion<sysdate-50");
+
             cRegistro oFijo = oAbo.get(treeKey);
+            pstGG.setInt(1,oFijo.iCodAbonado);
+            ResultSet rsGG = pstGG.executeQuery();
+            System.out.println("modifica");
+            if (!rsGG.next()) {
+                System.out.println("Sale");
+                rsGG.close();
+                pstGG.close();
+                continue;
+
+            }
+            rsGG.close();
+            pstGG.close();
+
             // System.out.println("OPA " + oFijo.toString());
             if (oFijo.sServicio != null) {
                 oFijo.FEC_DESDE_SERV = new Date(dtDesde.getMillis());
@@ -971,13 +989,18 @@ public class SUBSCRIBERS {
                     rsCodSecCC.close();
                     // Updateamos lo anterior si hay de abonado servicio
                     PreparedStatement pstUPCCA = con
-                            .prepareStatement("select cod_servicio,rowid from cc_abonado_servicio where cod_abonado =? and fec_hasta is null");
+                            .prepareStatement("select cod_servicio,rowid, imp_precio from cc_abonado_servicio where cod_abonado =? and fec_hasta is null");
                     PreparedStatement pstUPCCAb = con.prepareStatement("UPDATE CC_ABONADO_SERVICIO SET FEC_HASTA=? WHERE ROWID =?");
                     pstUPCCA.setInt(1, oFijo.iCodAbonado);
                     ResultSet rsUPCCA = pstUPCCA.executeQuery();
                     // System.out.println(sPaq1[0] + " " + oFijo.FEC_DESDE_SERV.toString());
+                    int iSeg=0;
                     while (rsUPCCA.next()) {
-                        if (oS.contains(rsUPCCA.getString(1))) {
+                        if (rsUPCCA.getString(1)!=sServicio[0])
+                        {
+                            iSeg=1;
+                        }
+                        if (oS.contains(rsUPCCA.getString(1)) && iSeg==1) {
                             pstUPCCAb.setDate(1, oFijo.FEC_DESDE_SERV);
                             pstUPCCAb.setString(2, rsUPCCA.getString(2));
                             pstUPCCAb.executeUpdate();
@@ -994,7 +1017,7 @@ public class SUBSCRIBERS {
                     pstUPBIA.setInt(1, oFijo.iCodAbonado);
                     ResultSet rsUPBIA = pstUPBIA.executeQuery();
                     while (rsUPBIA.next()) {
-                        if (oS.contains(rsUPBIA.getString(1))) {
+                        if (oS.contains(rsUPBIA.getString(1)) && iSeg==1) {
                             pstUPBIAb.setDate(1, oFijo.FEC_DESDE_SERV);
                             pstUPBIAb.setString(2, rsUPBIA.getString(2));
                             pstUPBIAb.executeUpdate();
@@ -1005,162 +1028,163 @@ public class SUBSCRIBERS {
                     pstUPBIA.close();
                     pstUPBIAb.close();
 
-                    // Insertamos en abonado-servicio
-                    // CC
-                    pInsCC.setInt(1, iCodSecCC2);// COD_SEC
-                    pInsCC.setInt(2, oFijo.iCodAbonado);// COD_ABONADO
-                    pInsCC.setString(3, sServicio[0]);// COD_SERVICIO
+                    if (iSeg==1) {
+                        // Insertamos en abonado-servicio
+                        // CC
+                        pInsCC.setInt(1, iCodSecCC2);// COD_SEC
+                        pInsCC.setInt(2, oFijo.iCodAbonado);// COD_ABONADO
+                        pInsCC.setString(3, sServicio[0]);// COD_SERVICIO
 
-                    pInsCC.setDate(4, oFijo.FEC_DESDE_SERV);// FEC_DESDE,
-                    pInsCC.setDate(5, null);// FEC_HASTA,
+                        pInsCC.setDate(4, oFijo.FEC_DESDE_SERV);// FEC_DESDE,
+                        pInsCC.setDate(5, null);// FEC_HASTA,
 
-                    // System.out.println(sPaq1[1] + " " + oFijo.toString());
-                    Double oD = new Double(sPaq1[1]);
+                        // System.out.println(sPaq1[1] + " " + oFijo.toString());
+                        Double oD = new Double(sPaq1[1]);
 
-                    pInsCC.setDouble(6, oD.doubleValue());// IMP_PRECIO,
-                    pInsCC.setInt(7, 1);// NUM_CICLOS_FACT,
-                    pInsCC.setNull(8, java.sql.Types.INTEGER);// NUM_CICLOS_APLICAR,
-                    pInsCC.setInt(9, 1);// IND_FACTURABLE, " + "
-                    pInsCC.setNull(10, java.sql.Types.VARCHAR);// ;COD_EMPRESA,
-                    pInsCC.setInt(11, 1);// IND_PRORRATEO,
-                    pInsCC.setNull(12, java.sql.Types.INTEGER);// NUM_CONTADOR_DESC, "
-                    pInsCC.setNull(13, java.sql.Types.INTEGER);// + " NUM_CONTADOR_ORIG,
-                    pInsCC.setNull(14, java.sql.Types.VARCHAR);// COD_ARTICULOS,
-                    pInsCC.setNull(15, java.sql.Types.INTEGER);// NUM_CICLOS_APLICAR_SERVICIO, " + "
-                    pInsCC.setNull(16, java.sql.Types.VARCHAR);// TXT_CONCEPTO,
-                    pInsCC.setNull(17, java.sql.Types.DATE);// FEC_BAJA,
-                    // pInsCC.setDate(5, oFijo.FEC_DESDE_SERV);// FEC_HASTA,
-                    pInsCC.setInt(18, 1);// NUM_UNIDADES, "
-                    pInsCC.setInt(19, 0);// IND_TIPO_DESCUENTO,
-                    pInsCC.setNull(20, java.sql.Types.INTEGER);// NUM_DESCUENTO)
-                    pInsCC.executeUpdate();
+                        pInsCC.setDouble(6, oD.doubleValue());// IMP_PRECIO,
+                        pInsCC.setInt(7, 1);// NUM_CICLOS_FACT,
+                        pInsCC.setNull(8, java.sql.Types.INTEGER);// NUM_CICLOS_APLICAR,
+                        pInsCC.setInt(9, 1);// IND_FACTURABLE, " + "
+                        pInsCC.setNull(10, java.sql.Types.VARCHAR);// ;COD_EMPRESA,
+                        pInsCC.setInt(11, 1);// IND_PRORRATEO,
+                        pInsCC.setNull(12, java.sql.Types.INTEGER);// NUM_CONTADOR_DESC, "
+                        pInsCC.setNull(13, java.sql.Types.INTEGER);// + " NUM_CONTADOR_ORIG,
+                        pInsCC.setNull(14, java.sql.Types.VARCHAR);// COD_ARTICULOS,
+                        pInsCC.setNull(15, java.sql.Types.INTEGER);// NUM_CICLOS_APLICAR_SERVICIO, " + "
+                        pInsCC.setNull(16, java.sql.Types.VARCHAR);// TXT_CONCEPTO,
+                        pInsCC.setNull(17, java.sql.Types.DATE);// FEC_BAJA,
+                        // pInsCC.setDate(5, oFijo.FEC_DESDE_SERV);// FEC_HASTA,
+                        pInsCC.setInt(18, 1);// NUM_UNIDADES, "
+                        pInsCC.setInt(19, 0);// IND_TIPO_DESCUENTO,
+                        pInsCC.setNull(20, java.sql.Types.INTEGER);// NUM_DESCUENTO)
+                        pInsCC.executeUpdate();
 
-                    pInsBISec.setInt(1, oFijo.iCodAbonado);
-                    pInsBISec.setInt(2, new Integer(sServicio[0]));
-                    ResultSet rsCodSecBI = pInsBISec.executeQuery();
-                    int iCodSecBI = 1;
-                    while (rsCodSecBI.next()) {
-                        iCodSecBI = rsCodSecBI.getInt(1) + 1;
-                    }
-                    rsCodSecBI.close();
-
-                    // System.out.println(oFijo.iCodAbonado + " " + sServicio[0]);
-                    pInsBI.setInt(1, oFijo.iCodAbonado);// COD_ABONADO
-                    pInsBI.setInt(2, iCodSecBI);// COD_SEC
-                    pInsBI.setString(3, sServicio[0]);// COD_SERVICIO
-
-                    pInsBI.setDate(4, oFijo.FEC_DESDE_SERV);// FEC_DESDE,
-                    pInsBI.setDate(5, null);// FEC_HASTA,
-
-                    pInsBI.setDouble(6, 1);// NUM_CONTADOR_DESC,
-                    pInsBI.setInt(7, 1);// NUM_CONTADOR_ORIG,
-                    pInsBI.setNull(8, java.sql.Types.VARCHAR);// COD_EMPRESA,
-                    pInsBI.setDouble(9, oD.doubleValue());// IMP_SERVICIO, " + "
-                    pInsBI.setNull(10, java.sql.Types.VARCHAR);// ;NUM_CICLOS_APLICAR_SERVICIO,
-                    pInsBI.setInt(11, 1);// IND_PRORRATEO,
-                    pInsBI.setInt(12, 1);// NUM_UNIDADES, "
-                    pInsBI.setInt(13, 0);// + " IND_TIPO_DESCUENTO,
-                    pInsBI.setNull(14, java.sql.Types.INTEGER);// NUM_DESCUENTO,
-                    pInsBI.executeUpdate();
-
-                    if (!sServicio[1].equals("null")) // Hay codigo servicio descuento
-                    {
-                        //Busco que no exista el descuento si ya existe, no hago nada
-                        PreparedStatement oP = con.prepareStatement("select * from bi_abonadoservicio where cod_abonado=? and cod_servicio=?");
-                        oP.setInt(1, oFijo.iCodAbonado);
-                        oP.setInt(2, new Integer(sServicio[1]));
-
-                        boolean iEnco = false;
-                        ResultSet rP = oP.executeQuery();
-                        if (rP.next()) {
-                            iEnco = true;
+                        pInsBISec.setInt(1, oFijo.iCodAbonado);
+                        pInsBISec.setInt(2, new Integer(sServicio[0]));
+                        ResultSet rsCodSecBI = pInsBISec.executeQuery();
+                        int iCodSecBI = 1;
+                        while (rsCodSecBI.next()) {
+                            iCodSecBI = rsCodSecBI.getInt(1) + 1;
                         }
-                        rP.close();
-                        oP.close();
-                        if (iEnco)
+                        rsCodSecBI.close();
+
+                        // System.out.println(oFijo.iCodAbonado + " " + sServicio[0]);
+                        pInsBI.setInt(1, oFijo.iCodAbonado);// COD_ABONADO
+                        pInsBI.setInt(2, iCodSecBI);// COD_SEC
+                        pInsBI.setString(3, sServicio[0]);// COD_SERVICIO
+
+                        pInsBI.setDate(4, oFijo.FEC_DESDE_SERV);// FEC_DESDE,
+                        pInsBI.setDate(5, null);// FEC_HASTA,
+
+                        pInsBI.setDouble(6, 1);// NUM_CONTADOR_DESC,
+                        pInsBI.setInt(7, 1);// NUM_CONTADOR_ORIG,
+                        pInsBI.setNull(8, java.sql.Types.VARCHAR);// COD_EMPRESA,
+                        pInsBI.setDouble(9, oD.doubleValue());// IMP_SERVICIO, " + "
+                        pInsBI.setNull(10, java.sql.Types.VARCHAR);// ;NUM_CICLOS_APLICAR_SERVICIO,
+                        pInsBI.setInt(11, 1);// IND_PRORRATEO,
+                        pInsBI.setInt(12, 1);// NUM_UNIDADES, "
+                        pInsBI.setInt(13, 0);// + " IND_TIPO_DESCUENTO,
+                        pInsBI.setNull(14, java.sql.Types.INTEGER);// NUM_DESCUENTO,
+                        pInsBI.executeUpdate();
+
+                        if (!sServicio[1].equals("null")) // Hay codigo servicio descuento
                         {
+                            //Busco que no exista el descuento si ya existe, no hago nada
+                            PreparedStatement oP = con.prepareStatement("select * from bi_abonadoservicio where cod_abonado=? and cod_servicio=?");
+                            oP.setInt(1, oFijo.iCodAbonado);
+                            oP.setInt(2, new Integer(sServicio[1]));
 
-                            DateTime oFecha = new DateTime();
-                            DateTime oFecDesde = null;
+                            boolean iEnco = false;
+                            ResultSet rP = oP.executeQuery();
+                            if (rP.next()) {
+                                iEnco = true;
+                            }
+                            rP.close();
+                            oP.close();
+                            if (iEnco) {
 
-                            if (oFijo.FEC_INSTALACION == null)
-                                oFecDesde = new DateTime(oFijo.FEC_DESDE.getTime());
-                            else
-                                oFecDesde = new DateTime(oFijo.FEC_INSTALACION.getTime());
+                                DateTime oFecha = new DateTime();
+                                DateTime oFecDesde = null;
 
-                            DateTime oFecHasta = oFecDesde.plusMonths(new Integer(sServicio[3]).intValue());
+                                if (oFijo.FEC_INSTALACION == null)
+                                    oFecDesde = new DateTime(oFijo.FEC_DESDE.getTime());
+                                else
+                                    oFecDesde = new DateTime(oFijo.FEC_INSTALACION.getTime());
 
-                            {
-                                // Insertamos en abonado-servicio
-                                // CC
-                                pInsCCSec.setInt(1, oFijo.iCodAbonado);
-                                pInsCCSec.setInt(2, new Integer(sServicio[1]));
-                                ResultSet rsCodSecCC2 = pInsCCSec.executeQuery();
-                                int iCodSecCC22 = 1;
-                                while (rsCodSecCC2.next()) {
-                                    iCodSecCC22 = rsCodSecCC2.getInt(1) + 1;
-                                }
-                                rsCodSecCC2.close();
-                                DateTimeFormatter fmt = DateTimeFormat.forPattern("dd/MM/yyyy HH:mm:ss");
+                                DateTime oFecHasta = oFecDesde.plusMonths(new Integer(sServicio[3]).intValue());
 
-                                pInsCC.setInt(1, iCodSecCC22);// COD_SEC
-                                pInsCC.setInt(2, oFijo.iCodAbonado);// COD_ABONADO
-                                pInsCC.setString(3, sServicio[1]);// COD_SERVICIO
+                                {
+                                    // Insertamos en abonado-servicio
+                                    // CC
+                                    pInsCCSec.setInt(1, oFijo.iCodAbonado);
+                                    pInsCCSec.setInt(2, new Integer(sServicio[1]));
+                                    ResultSet rsCodSecCC2 = pInsCCSec.executeQuery();
+                                    int iCodSecCC22 = 1;
+                                    while (rsCodSecCC2.next()) {
+                                        iCodSecCC22 = rsCodSecCC2.getInt(1) + 1;
+                                    }
+                                    rsCodSecCC2.close();
+                                    DateTimeFormatter fmt = DateTimeFormat.forPattern("dd/MM/yyyy HH:mm:ss");
 
-                                pInsCC.setDate(4, new Date(oFecDesde.getMillis()));// FEC_DESDE,
-                                if (oFijo.END_DATE == null)
+                                    pInsCC.setInt(1, iCodSecCC22);// COD_SEC
+                                    pInsCC.setInt(2, oFijo.iCodAbonado);// COD_ABONADO
+                                    pInsCC.setString(3, sServicio[1]);// COD_SERVICIO
+
+                                    pInsCC.setDate(4, new Date(oFecDesde.getMillis()));// FEC_DESDE,
+                                    if (oFijo.END_DATE == null)
+                                        pInsCC.setString(5, oFecHasta.toString(fmt));// FEC_HASTA,
+                                    else
+                                        pInsCC.setString(5, oFijo.END_DATE);// FEC_HASTA,
+
                                     pInsCC.setString(5, oFecHasta.toString(fmt));// FEC_HASTA,
-                                else
-                                    pInsCC.setString(5, oFijo.END_DATE);// FEC_HASTA,
+                                    Double oD2 = new Double(sServicio[2]);
+                                    pInsCC.setDouble(6, oD2.doubleValue());// IMP_PRECIO,
+                                    pInsCC.setInt(7, 1);// NUM_CICLOS_FACT,
+                                    pInsCC.setNull(8, java.sql.Types.INTEGER);// NUM_CICLOS_APLICAR,
+                                    pInsCC.setInt(9, 1);// IND_FACTURABLE, " + "
+                                    pInsCC.setNull(10, java.sql.Types.VARCHAR);// ;COD_EMPRESA,
+                                    pInsCC.setInt(11, 1);// IND_PRORRATEO,
+                                    pInsCC.setNull(12, java.sql.Types.INTEGER);// NUM_CONTADOR_DESC, "
+                                    pInsCC.setNull(13, java.sql.Types.INTEGER);// + " NUM_CONTADOR_ORIG,
+                                    pInsCC.setNull(14, java.sql.Types.VARCHAR);// COD_ARTICULOS,
+                                    pInsCC.setNull(15, java.sql.Types.INTEGER);// NUM_CICLOS_APLICAR_SERVICIO, " + "
+                                    pInsCC.setNull(16, java.sql.Types.VARCHAR);// TXT_CONCEPTO,
 
-                                pInsCC.setString(5, oFecHasta.toString(fmt));// FEC_HASTA,
-                                Double oD2 = new Double(sServicio[2]);
-                                pInsCC.setDouble(6, oD2.doubleValue());// IMP_PRECIO,
-                                pInsCC.setInt(7, 1);// NUM_CICLOS_FACT,
-                                pInsCC.setNull(8, java.sql.Types.INTEGER);// NUM_CICLOS_APLICAR,
-                                pInsCC.setInt(9, 1);// IND_FACTURABLE, " + "
-                                pInsCC.setNull(10, java.sql.Types.VARCHAR);// ;COD_EMPRESA,
-                                pInsCC.setInt(11, 1);// IND_PRORRATEO,
-                                pInsCC.setNull(12, java.sql.Types.INTEGER);// NUM_CONTADOR_DESC, "
-                                pInsCC.setNull(13, java.sql.Types.INTEGER);// + " NUM_CONTADOR_ORIG,
-                                pInsCC.setNull(14, java.sql.Types.VARCHAR);// COD_ARTICULOS,
-                                pInsCC.setNull(15, java.sql.Types.INTEGER);// NUM_CICLOS_APLICAR_SERVICIO, " + "
-                                pInsCC.setNull(16, java.sql.Types.VARCHAR);// TXT_CONCEPTO,
+                                    pInsCC.setString(17, oFecHasta.toString(fmt));// FEC_BAJA,
+                                    pInsCC.setInt(18, 1);// NUM_UNIDADES, "
+                                    pInsCC.setInt(19, 0);// IND_TIPO_DESCUENTO,
+                                    pInsCC.setNull(20, java.sql.Types.INTEGER);// NUM_DESCUENTO)
+                                    pInsCC.executeUpdate();
 
-                                pInsCC.setString(17, oFecHasta.toString(fmt));// FEC_BAJA,
-                                pInsCC.setInt(18, 1);// NUM_UNIDADES, "
-                                pInsCC.setInt(19, 0);// IND_TIPO_DESCUENTO,
-                                pInsCC.setNull(20, java.sql.Types.INTEGER);// NUM_DESCUENTO)
-                                pInsCC.executeUpdate();
+                                    pInsBISec.setInt(1, oFijo.iCodAbonado);
+                                    pInsBISec.setInt(2, new Integer(sServicio[1]));
+                                    ResultSet rsCodSec222 = pInsBISec.executeQuery();
+                                    int iCodS22 = 1;
+                                    while (rsCodSec222.next()) {
+                                        iCodS22 = rsCodSec222.getInt(1) + 1;
+                                    }
+                                    rsCodSec222.close();
 
-                                pInsBISec.setInt(1, oFijo.iCodAbonado);
-                                pInsBISec.setInt(2, new Integer(sServicio[1]));
-                                ResultSet rsCodSec222 = pInsBISec.executeQuery();
-                                int iCodS22 = 1;
-                                while (rsCodSec222.next()) {
-                                    iCodS22 = rsCodSec222.getInt(1) + 1;
+                                    pInsBI.setInt(1, oFijo.iCodAbonado);// COD_ABONADO
+                                    pInsBI.setInt(2, iCodS22);// COD_SEC
+                                    pInsBI.setString(3, sServicio[1]);// COD_SERVICIO
+                                    pInsBI.setDate(4, new Date(oFecDesde.getMillis()));// FEC_DESDE,
+                                    if (oFijo.END_DATE == null)
+                                        pInsBI.setString(5, oFecHasta.toString(fmt));// FEC_HASTA,
+                                    else
+                                        pInsBI.setString(5, oFijo.END_DATE);// FEC_HASTA,
+
+                                    pInsBI.setInt(6, 1);// NUM_CONTADOR_DESC,
+                                    pInsBI.setInt(7, 1);// NUM_CONTADOR_ORIG,
+                                    pInsBI.setNull(8, java.sql.Types.VARCHAR);// COD_EMPRESA,
+                                    pInsBI.setDouble(9, oD2.doubleValue());// IMP_SERVICIO, " + "
+                                    pInsBI.setString(10, sServicio[3]);// ;NUM_CICLOS_APLICAR_SERVICIO,
+                                    pInsBI.setInt(11, 1);// IND_PRORRATEO,
+                                    pInsBI.setInt(12, 1);// NUM_UNIDADES, "
+                                    pInsBI.setInt(13, 0);// + " IND_TIPO_DESCUENTO,
+                                    pInsBI.setNull(14, java.sql.Types.INTEGER);// NUM_DESCUENTO,
+                                    pInsBI.executeUpdate();
                                 }
-                                rsCodSec222.close();
-
-                                pInsBI.setInt(1, oFijo.iCodAbonado);// COD_ABONADO
-                                pInsBI.setInt(2, iCodS22);// COD_SEC
-                                pInsBI.setString(3, sServicio[1]);// COD_SERVICIO
-                                pInsBI.setDate(4, new Date(oFecDesde.getMillis()));// FEC_DESDE,
-                                if (oFijo.END_DATE == null)
-                                    pInsBI.setString(5, oFecHasta.toString(fmt));// FEC_HASTA,
-                                else
-                                    pInsBI.setString(5, oFijo.END_DATE);// FEC_HASTA,
-
-                                pInsBI.setInt(6, 1);// NUM_CONTADOR_DESC,
-                                pInsBI.setInt(7, 1);// NUM_CONTADOR_ORIG,
-                                pInsBI.setNull(8, java.sql.Types.VARCHAR);// COD_EMPRESA,
-                                pInsBI.setDouble(9, oD2.doubleValue());// IMP_SERVICIO, " + "
-                                pInsBI.setString(10, sServicio[3]);// ;NUM_CICLOS_APLICAR_SERVICIO,
-                                pInsBI.setInt(11, 1);// IND_PRORRATEO,
-                                pInsBI.setInt(12, 1);// NUM_UNIDADES, "
-                                pInsBI.setInt(13, 0);// + " IND_TIPO_DESCUENTO,
-                                pInsBI.setNull(14, java.sql.Types.INTEGER);// NUM_DESCUENTO,
-                                pInsBI.executeUpdate();
                             }
                         }
                     }
