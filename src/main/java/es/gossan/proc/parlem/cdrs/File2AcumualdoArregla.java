@@ -37,7 +37,8 @@ public class File2AcumualdoArregla {
                     // Print the names of files and directories
                     // System.out.println(pathname);
 
-                    System.out.println(pathname + " " + pathname.substring(0, pathname.indexOf(".")));
+                    System.out.println(pathname );
+                    System.out.println( pathname.substring(0, pathname.indexOf(".")));
                     try {
                         File oFichero = new File(sBaseDir + "/" + args[0] + "/" + pathname);
                         FileInputStream fis = new FileInputStream(oFichero);
