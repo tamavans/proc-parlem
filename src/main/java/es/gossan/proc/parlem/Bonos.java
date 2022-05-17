@@ -15,15 +15,15 @@ import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
-
 public class Bonos {
 
+    private static final String COD_PERIODO = "10422";
+    private static final DateTime FEC_DESDE_PERIODO = new DateTime(2022, 04, 01, 0, 0, 0);
+    private static final DateTime FEC_HASTA_PERIODO = new DateTime(2022, 05, 01, 0, 0, 0);
 
     static PreparedStatement pstmtSql;
 
-    public static void main(String[] args)  {
-
-
+    public static void main(String[] args) {
 
         try {
 
@@ -52,7 +52,6 @@ public class Bonos {
                     "select * from dwh_subscription where msisdn=?  and end_date is null and (id_product!='5004' and id_product!='5025' and id_product!='5040')");
             PreparedStatement pstDWHSubscriptorBajas = connOra.prepareStatement(
                     "select * from dwh_subscription where msisdn=?  and end_date is not null and (id_product!='5004' and id_product!='5025' and id_product!='5040')");
-
 
             PreparedStatement stI = connOra.prepareStatement(intCargo);
 
@@ -91,8 +90,6 @@ public class Bonos {
                             // 1a.extractFile(fh, os);
                             // 1os.close();
                             DateTimeFormatter fmt = DateTimeFormat.forPattern("dd/MM/yyyy HH:mm:ss");
-                            DateTime dtdesde = new DateTime(2022, 04, 01, 0, 0, 0);
-                            DateTime dtHasta = new DateTime(2022, 05, 01, 0, 0, 0);
                             DateTime dtHastaNull = new DateTime(2030, 12, 01, 0, 0, 0);
 
                             // 1if (fh.getFileNameString().trim().contains("DWH_SUBSCRIPTION"))
@@ -117,10 +114,10 @@ public class Bonos {
 
                                         }
                                         // System.out.println("aaa " + iI);
-                                        if ((dtdesde.getMillis() <= dt.getMillis() && (dt.getMillis() < dtHasta.getMillis()))
-                                                && (dtH.getMillis() == dtHastaNull.getMillis() || dtH.getMillis() <= dtHasta.getMillis())
-                                                || (dt.getMillis() < dtdesde.getMillis() && dtH.getMillis() == dtHastaNull.getMillis())
-                                                || (dt.getMillis() < dtdesde.getMillis() && dtH.getMillis() > dtHasta.getMillis())) {
+                                        if ((FEC_DESDE_PERIODO.getMillis() <= dt.getMillis() && (dt.getMillis() < FEC_HASTA_PERIODO.getMillis()))
+                                                && (dtH.getMillis() == dtHastaNull.getMillis() || dtH.getMillis() <= FEC_HASTA_PERIODO.getMillis())
+                                                || (dt.getMillis() < FEC_DESDE_PERIODO.getMillis() && dtH.getMillis() == dtHastaNull.getMillis())
+                                                || (dt.getMillis() < FEC_DESDE_PERIODO.getMillis() && dtH.getMillis() > FEC_HASTA_PERIODO.getMillis())) {
                                             // System.out.println(iI);
                                             if (iI == 521 || iI == 520 || iI == 611 || iI == 612 || iI == 621 || iI == 631 || iI == 566 || iI == 504
                                                     || iI == 505 || iI == 506 || iI == 507 || iI == 508 || iI == 509 || iI == 518 || iI == 519
@@ -187,14 +184,12 @@ public class Bonos {
                     if (sSubsCriptor == null) {
                         pstDWHSubscriptorBajas.setString(1, rsA.getString("TXT_TERMINAL"));
                         ResultSet rsDWHSB = pstDWHSubscriptorBajas.executeQuery();
-                        DateTime dtMayor = new DateTime(2022, 04, 01, 0, 0, 0);
                         while (rsDWHSB.next()) {
                             // bajas++;
-                            DateTime fDesde = new DateTime(2022, 05, 01, 0, 0, 0);
                             DateTimeFormatter formatter = DateTimeFormat.forPattern("dd/MM/yyyy HH:mm:ss");
                             DateTime dt = formatter.parseDateTime(rsDWHSB.getString("END_DATE"));
                             // System.out.println(dt.toString() + " " + fDesde.toString());
-                            if (dt.getMillis() > fDesde.getMillis() && dt.getMillis() > dtMayor.getMillis()) {
+                            if (dt.getMillis() > FEC_HASTA_PERIODO.getMillis() && dt.getMillis() > FEC_DESDE_PERIODO.getMillis()) {
                                 sSubsCriptor = rsDWHSB.getString("ID_SUBSCRIPCION");
                                 sIdProd = rsDWHSB.getString("ID_PRODUCT");
                             }
@@ -259,7 +254,7 @@ public class Bonos {
                                 stI.setInt(4, 1);
 
                                 stI.setString(5, oZalma[3]);
-                                stI.setString(6, "10422");
+                                stI.setString(6, COD_PERIODO);
                                 stI.setInt(7, 1000);
 
                                 stI.setString(8, oZalma[0]);
@@ -291,8 +286,7 @@ public class Bonos {
                                         || (sIdProd.equals("569") && (oZalma[2].equals("567") || oZalma[2].equals("568")))
                                         || (sIdProd.equals("570") && (oZalma[2].equals("567") || oZalma[2].equals("568")))
                                         || (sIdProd.equals("581") && (oZalma[2].equals("567") || oZalma[2].equals("568")))
-                                        || (sIdProd.equals("582") && (oZalma[2].equals("567") || oZalma[2].equals("568")))
-                                        || oZalma[2].equals("566")
+                                        || (sIdProd.equals("582") && (oZalma[2].equals("567") || oZalma[2].equals("568"))) || oZalma[2].equals("566")
                                         || oZalma[2].equals("621") || oZalma[2].equals("612") || oZalma[2].equals("520") || oZalma[2].equals("521")
                                         || oZalma[2].equals("611") || oZalma[2].equals("630") || oZalma[2].equals("677")) {
                                     stI.executeUpdate();
