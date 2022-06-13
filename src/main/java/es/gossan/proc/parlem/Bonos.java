@@ -17,9 +17,9 @@ import org.joda.time.format.DateTimeFormatter;
 
 public class Bonos {
 
-    private static final String COD_PERIODO = "10422";
-    private static final DateTime FEC_DESDE_PERIODO = new DateTime(2022, 04, 01, 0, 0, 0);
-    private static final DateTime FEC_HASTA_PERIODO = new DateTime(2022, 05, 01, 0, 0, 0);
+    private static final String COD_PERIODO = "10522";
+    private static final DateTime FEC_DESDE_PERIODO = new DateTime(2022, 05, 01, 0, 0, 0);
+    private static final DateTime FEC_HASTA_PERIODO = new DateTime(2022, 06, 01, 0, 0, 0);
 
     static PreparedStatement pstmtSql;
 
@@ -117,7 +117,8 @@ public class Bonos {
                                         if ((FEC_DESDE_PERIODO.getMillis() <= dt.getMillis() && (dt.getMillis() < FEC_HASTA_PERIODO.getMillis()))
                                                 && (dtH.getMillis() == dtHastaNull.getMillis() || dtH.getMillis() <= FEC_HASTA_PERIODO.getMillis())
                                                 || (dt.getMillis() < FEC_DESDE_PERIODO.getMillis() && dtH.getMillis() == dtHastaNull.getMillis())
-                                                || (dt.getMillis() < FEC_DESDE_PERIODO.getMillis() && dtH.getMillis() > FEC_HASTA_PERIODO.getMillis())) {
+                                                || (dt.getMillis() < FEC_DESDE_PERIODO.getMillis()
+                                                        && dtH.getMillis() > FEC_HASTA_PERIODO.getMillis())) {
                                             // System.out.println(iI);
                                             if (iI == 521 || iI == 520 || iI == 611 || iI == 612 || iI == 621 || iI == 631 || iI == 566 || iI == 504
                                                     || iI == 505 || iI == 506 || iI == 507 || iI == 508 || iI == 509 || iI == 518 || iI == 519
