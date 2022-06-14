@@ -54,7 +54,7 @@ public class TraficoResumen {
 
     //enviarcorreo("kk");
     try {
-        InputStreamReader isrStdIn = new InputStreamReader(new FileInputStream("subs.txt"));
+        InputStreamReader isrStdIn = new InputStreamReader(new FileInputStream("DWH_SUBSCRIPTION_03_mensual.txt"));
         BufferedReader brStdIn = new BufferedReader(isrStdIn);
         String s;
         TreeMap<String,TreeMap<String,cRegistro>> mpSubs = new TreeMap<String,TreeMap<String,cRegistro>>();
@@ -90,7 +90,7 @@ public class TraficoResumen {
         brStdIn.close();
         isrStdIn.close();
 
-        InputStreamReader isrStdIn2 = new InputStreamReader(new FileInputStream("trafico.txt"));
+        InputStreamReader isrStdIn2 = new InputStreamReader(new FileInputStream("DWH_TRAFICO_03_mensual.txt"));
         BufferedReader brStdIn2 = new BufferedReader(isrStdIn2);
 
         int i=0;
@@ -119,19 +119,17 @@ public class TraficoResumen {
                     mpSubs.put(sSubs, mO);
                 }
             }
-
         }
         brStdIn2.close();
         isrStdIn2.close();
 
-         isrStdIn2 = new InputStreamReader(new FileInputStream("cus.txt"));
+         isrStdIn2 = new InputStreamReader(new FileInputStream("DWH_CUSTOMER_03_mensual.txt"));
          brStdIn2 = new BufferedReader(isrStdIn2);
 
         TreeMap <String,String> mpC = new TreeMap<String,String>();
         while ((s = brStdIn2.readLine()) != null) {
             String[] oZalma = s.split("\\|");
             mpC.put(oZalma[0],oZalma[19]);
-
         }
         brStdIn2.close();
         isrStdIn2.close();
@@ -168,13 +166,14 @@ public class TraficoResumen {
                 {
                     Double oG = new Double(oR.m_cantidad);
                     oG=((oG/1024)/1024)/1024;
-                    sSalida += ";" + entry2.getKey()+";"+oG+";"+oR.m_paquete ;
-                    bF = true;
+                    //String sSalida2 = sSalida + ";" + entry2.getKey()+";"+oG+";"+oR.m_paquete ;
+                   // bF = true;
+                    System.out.println(sSalida + ";" + entry2.getKey()+";"+oG+";"+oR.m_paquete);
                 }
 
             }
-            if (bF)
-                System.out.println(sSalida);
+            //if (bF)
+                //System.out.println(sSalida);
         }
         /*
         for (Map.Entry<String, String> entry : MSISDN.entrySet()) {
