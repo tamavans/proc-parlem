@@ -48,11 +48,11 @@ public class MasMovilParlemJschBAJAS {
                     "select * from CC_ABONADOS a where TXT_TERMiNaL=? and fec_instalacion is not null and fec_hasta is null and cod_sec in (select max(cod_sec) from cc_abonados b where b.cod_abonado=a.cod_abonado)");
 
             PreparedStatement upAboCC = connOra
-                    .prepareStatement("update CC_ABONADO_servicio set fec_hasta =?,fec_baja=fec_hasta   where fec_hasta is null and cod_abonado=?");
+                    .prepareStatement("update CC_ABONADO_servicio set fec_hasta =?,fec_baja=?   where fec_hasta is null and cod_abonado=?");
             PreparedStatement upAboBI = connOra
                     .prepareStatement("update BI_ABONADOservicio set fec_hasta =?   where fec_hasta is null and cod_abonado=?");
             PreparedStatement upAbo = connOra.prepareStatement(
-                    "update CC_abonados set txt_OBSERVACIONES=txt_OBSERVACIONES||' :AJARA:' , fec_hasta=?, fec_baja=fec_hasta  where fec_hasta is null and cod_abonado=?");
+                    "update CC_abonados set txt_OBSERVACIONES=txt_OBSERVACIONES||' :AJARA:' , fec_hasta=?, fec_baja=?  where fec_hasta is null and cod_abonado=?");
 
             PreparedStatement upAbo2 = connOra
                     .prepareStatement("update BI_abonados set  fec_hasta=?,ind_actuacion=2  where fec_hasta is null and cod_abonado=?");
@@ -89,15 +89,19 @@ public class MasMovilParlemJschBAJAS {
                         // creamos la linea
 
                         DateTime oFecha = fmt.parseDateTime(rs.getString("END_DATE"));
+
                         upAboCC.setTimestamp(1, new Timestamp(oFecha.getMillis()));
-                        upAboCC.setLong(2, rsC.getLong("COD_ABONADO"));
+                        upAboCC.setTimestamp(2, new Timestamp(oFecha.getMillis()));
+                        upAboCC.setLong(3, rsC.getLong("COD_ABONADO"));
                         upAboCC.executeUpdate();
+
                         upAboBI.setTimestamp(1, new Timestamp(oFecha.getMillis()));
                         upAboBI.setLong(2, rsC.getLong("COD_ABONADO"));
                         upAboBI.executeUpdate();
 
                         upAbo.setTimestamp(1, new Timestamp(oFecha.getMillis()));
-                        upAbo.setLong(2, rsC.getLong("COD_ABONADO"));
+                        upAbo.setTimestamp(2, new Timestamp(oFecha.getMillis()));
+                        upAbo.setLong(3, rsC.getLong("COD_ABONADO"));
                         upAbo.executeUpdate();
 
                         upAbo2.setTimestamp(1, new Timestamp(oFecha.getMillis()));
