@@ -17,9 +17,9 @@ import org.joda.time.format.DateTimeFormatter;
 
 public class Bonos {
 
-    private static final String COD_PERIODO = "10722";
-    private static final DateTime FEC_DESDE_PERIODO = new DateTime(2022, 7, 1, 0, 0, 0);
-    private static final DateTime FEC_HASTA_PERIODO = new DateTime(2022, 8, 1, 0, 0, 0);
+    private static final String COD_PERIODO = "10822";
+    private static final DateTime FEC_DESDE_PERIODO = new DateTime(2022, 8, 1, 0, 0, 0);
+    private static final DateTime FEC_HASTA_PERIODO = new DateTime(2022, 9, 1, 0, 0, 0);
 
     static PreparedStatement pstmtSql;
 

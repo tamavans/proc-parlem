@@ -12,9 +12,9 @@ import com.jcraft.jsch.SftpException;
 
 public class Bonos2 {
 
-    private static final String COD_PERIODO = "10722";
-    private static final String FEC_DESDE_PERIODO = "20220701";
-    private static final String FEC_HASTA_PERIODO = "20220801";
+    private static final String COD_PERIODO = "10822";
+    private static final String FEC_DESDE_PERIODO = "20220801";
+    private static final String FEC_HASTA_PERIODO = "20220901";
 
     // Cambiar fechas en dos querys y codigo de periodo
     public static void main(String[] args) throws JSchException, SftpException {
