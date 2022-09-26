@@ -172,6 +172,12 @@ public class FtpCdrsXtraMasMovilAnoFilePalemDirecto2 {
 
                                     pstmtIns.setInt(6, 0);
                                     if (oZalma[11].equals("DATOS")) {
+                                        /*
+                                         * Al cargar las llamadas del 10822 había un error en el cdr por el cual no era válido distinguir las llamadas
+                                         * de datos por la columna 11 y se utilizó la 3. Lo dejo comentado por si fuese necesario en un futuro.
+                                         *
+                                         * if (oZalma[3].toLowerCase().contains("internet")) {
+                                         */
                                         // pstmtIns.setString(3,"0");
                                         int iDuracion = 0;
                                         try {
