@@ -243,8 +243,15 @@ public class SUBSCRIBERS {
                                 if (!rs.getString("ID_ACCOUNT").equals(oZalma[2]) || !rs.getString("ID_PRODUCT").equals(oZalma[4])) {
                                     // updateo
                                     // inserto operativa
-
-                                    oAccount.add(oZalma[2]);
+                                    if (!oZalma[4].equals("5034") &&  !oZalma[4].equals("5035") &&  !oZalma[4].equals("5031") && !oZalma[4].equals("5032") &&
+                                            !oZalma[4].equals("5033") && !oZalma[4].equals("5057") && !oZalma[4].equals("5058") &&  !oZalma[4].equals("5059") &&
+                                            !oZalma[4].equals("5060") && !oZalma[4].equals("5061") &&  !oZalma[4].equals("5062") &&  !oZalma[4].equals("5067") &&
+                                            !oZalma[4].equals("5069") &&  !oZalma[4].equals("5071") &&  !oZalma[4].equals("5072") &&  !oZalma[4].equals("5068") &&
+                                            !oZalma[4].equals("5035") &&  !oZalma[4].equals("5073") &&  !oZalma[4].equals("5070") && !oZalma[4].equals("5082") &&
+                                            !oZalma[4].equals("5083") &&  !oZalma[4].equals("5062") )
+                                        oAccount.add(oZalma[2]);
+                                    else
+                                        oAccount.add(oZalma[2]+";"+rs.getString("MSISDN"));
 
                                     try {
                                         // Genera historico
@@ -333,7 +340,16 @@ public class SUBSCRIBERS {
                             } else {
                                 if (oZalma[1].equals(""))
                                     oZalma[1] = "0";
-                                oAccount.add(oZalma[2]);
+                                if (!oZalma[4].equals("5034") &&  !oZalma[4].equals("5035") &&  !oZalma[4].equals("5031") && !oZalma[4].equals("5032") &&
+                                        !oZalma[4].equals("5033") && !oZalma[4].equals("5057") && !oZalma[4].equals("5058") &&  !oZalma[4].equals("5059") &&
+                                        !oZalma[4].equals("5060") && !oZalma[4].equals("5061") &&  !oZalma[4].equals("5062") &&  !oZalma[4].equals("5067") &&
+                                        !oZalma[4].equals("5069") &&  !oZalma[4].equals("5071") &&  !oZalma[4].equals("5072") &&  !oZalma[4].equals("5068") &&
+                                        !oZalma[4].equals("5035") &&  !oZalma[4].equals("5073") &&  !oZalma[4].equals("5070") && !oZalma[4].equals("5082") &&
+                                        !oZalma[4].equals("5083") &&  !oZalma[4].equals("5062") )
+                                    oAccount.add(oZalma[2]);
+                                else
+                                    oAccount.add(oZalma[2]+";"+oZalma[6]);
+
 
                                 pstmtIns.setInt(1, new Integer(oZalma[0]).intValue());
                                 pstmtIns.setInt(2, new Integer(oZalma[1]).intValue());
@@ -401,10 +417,21 @@ public class SUBSCRIBERS {
         // TODO Auto-generated method stub
 
         try {
-            // System.out.println("HazCamois " + sAccount);
-            PreparedStatement pstDWHSubscriptorAccount = connOra.prepareStatement("select * from DWH_SUBS_jara where ID_ACCOUNT=? ");
+            // System.out.println("HazCamois " + sAccount)
 
-            pstDWHSubscriptorAccount.setString(1, sAccount);
+            String [] sAc = sAccount.split(";");
+            //if (122221 ) select * from DWH_SUBS_jara where ID_ACCOUNT=? and msidn?=?
+            if (sAc.length==2)
+                System.out.println("sAccount "+sAccount);
+
+            PreparedStatement pstDWHSubscriptorAccount =null;
+            if (sAc.length==1)
+                 pstDWHSubscriptorAccount = connOra.prepareStatement("select * from DWH_SUBS_jara where ID_ACCOUNT=? and ID_PRODUCT not in (5034,5035,5031,5032,5033,5057,5058,5058,5058,5059,5060,5060,5061,5062,5067,5067,5069,5069,5067,5069,5071,5071,5072,5068,5058,5069,5067,5073,5070,5071,5082,5083,5062,5058,5073,5069,5069)");
+            else {
+                pstDWHSubscriptorAccount = connOra.prepareStatement("select * from DWH_SUBS_jara where ID_ACCOUNT=? and MSISDN=?");
+                pstDWHSubscriptorAccount.setString(2, sAc[1]);
+            }
+            pstDWHSubscriptorAccount.setString(1, sAc[0]);
 
             TreeSet<String> oLip = new TreeSet<String>();
 
@@ -523,12 +550,9 @@ public class SUBSCRIBERS {
                                 oErrores.add(oFijo.ID_PRODUCT + ";");
                             }
                             return 0;
-
                         }
                         // System.out.println("LOG " + oAbo.get(treeKey).toString());
-
                     }
-
                     modificarBD(pUpdCC, pUpdBI, pInsCC, pInsBI, oAbo, mPaq, connOra, pInsCCAbo, pInsBIAbo, pInsCCSec, pInsBISec, oS);
                     return 0;
                 } else {
