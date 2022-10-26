@@ -243,15 +243,17 @@ public class SUBSCRIBERS {
                                 if (!rs.getString("ID_ACCOUNT").equals(oZalma[2]) || !rs.getString("ID_PRODUCT").equals(oZalma[4])) {
                                     // updateo
                                     // inserto operativa
-                                    if (!oZalma[4].equals("5034") &&  !oZalma[4].equals("5035") &&  !oZalma[4].equals("5031") && !oZalma[4].equals("5032") &&
-                                            !oZalma[4].equals("5033") && !oZalma[4].equals("5057") && !oZalma[4].equals("5058") &&  !oZalma[4].equals("5059") &&
-                                            !oZalma[4].equals("5060") && !oZalma[4].equals("5061") &&  !oZalma[4].equals("5062") &&  !oZalma[4].equals("5067") &&
-                                            !oZalma[4].equals("5069") &&  !oZalma[4].equals("5071") &&  !oZalma[4].equals("5072") &&  !oZalma[4].equals("5068") &&
-                                            !oZalma[4].equals("5035") &&  !oZalma[4].equals("5073") &&  !oZalma[4].equals("5070") && !oZalma[4].equals("5082") &&
-                                            !oZalma[4].equals("5083") &&  !oZalma[4].equals("5062") )
+                                    if (!oZalma[4].equals("5034") && !oZalma[4].equals("5035") && !oZalma[4].equals("5031")
+                                            && !oZalma[4].equals("5032") && !oZalma[4].equals("5033") && !oZalma[4].equals("5057")
+                                            && !oZalma[4].equals("5058") && !oZalma[4].equals("5059") && !oZalma[4].equals("5060")
+                                            && !oZalma[4].equals("5061") && !oZalma[4].equals("5062") && !oZalma[4].equals("5067")
+                                            && !oZalma[4].equals("5069") && !oZalma[4].equals("5071") && !oZalma[4].equals("5072")
+                                            && !oZalma[4].equals("5068") && !oZalma[4].equals("5035") && !oZalma[4].equals("5073")
+                                            && !oZalma[4].equals("5070") && !oZalma[4].equals("5082") && !oZalma[4].equals("5083")
+                                            && !oZalma[4].equals("5062"))
                                         oAccount.add(oZalma[2]);
                                     else
-                                        oAccount.add(oZalma[2]+";"+rs.getString("MSISDN"));
+                                        oAccount.add(oZalma[2] + ";" + rs.getString("MSISDN"));
 
                                     try {
                                         // Genera historico
@@ -340,16 +342,16 @@ public class SUBSCRIBERS {
                             } else {
                                 if (oZalma[1].equals(""))
                                     oZalma[1] = "0";
-                                if (!oZalma[4].equals("5034") &&  !oZalma[4].equals("5035") &&  !oZalma[4].equals("5031") && !oZalma[4].equals("5032") &&
-                                        !oZalma[4].equals("5033") && !oZalma[4].equals("5057") && !oZalma[4].equals("5058") &&  !oZalma[4].equals("5059") &&
-                                        !oZalma[4].equals("5060") && !oZalma[4].equals("5061") &&  !oZalma[4].equals("5062") &&  !oZalma[4].equals("5067") &&
-                                        !oZalma[4].equals("5069") &&  !oZalma[4].equals("5071") &&  !oZalma[4].equals("5072") &&  !oZalma[4].equals("5068") &&
-                                        !oZalma[4].equals("5035") &&  !oZalma[4].equals("5073") &&  !oZalma[4].equals("5070") && !oZalma[4].equals("5082") &&
-                                        !oZalma[4].equals("5083") &&  !oZalma[4].equals("5062") )
+                                if (!oZalma[4].equals("5034") && !oZalma[4].equals("5035") && !oZalma[4].equals("5031") && !oZalma[4].equals("5032")
+                                        && !oZalma[4].equals("5033") && !oZalma[4].equals("5057") && !oZalma[4].equals("5058")
+                                        && !oZalma[4].equals("5059") && !oZalma[4].equals("5060") && !oZalma[4].equals("5061")
+                                        && !oZalma[4].equals("5062") && !oZalma[4].equals("5067") && !oZalma[4].equals("5069")
+                                        && !oZalma[4].equals("5071") && !oZalma[4].equals("5072") && !oZalma[4].equals("5068")
+                                        && !oZalma[4].equals("5035") && !oZalma[4].equals("5073") && !oZalma[4].equals("5070")
+                                        && !oZalma[4].equals("5082") && !oZalma[4].equals("5083") && !oZalma[4].equals("5062"))
                                     oAccount.add(oZalma[2]);
                                 else
-                                    oAccount.add(oZalma[2]+";"+oZalma[6]);
-
+                                    oAccount.add(oZalma[2] + ";" + oZalma[6]);
 
                                 pstmtIns.setInt(1, new Integer(oZalma[0]).intValue());
                                 pstmtIns.setInt(2, new Integer(oZalma[1]).intValue());
@@ -419,14 +421,15 @@ public class SUBSCRIBERS {
         try {
             // System.out.println("HazCamois " + sAccount)
 
-            String [] sAc = sAccount.split(";");
-            //if (122221 ) select * from DWH_SUBS_jara where ID_ACCOUNT=? and msidn?=?
-            if (sAc.length==2)
-                System.out.println("sAccount "+sAccount);
+            String[] sAc = sAccount.split(";");
+            // if (122221 ) select * from DWH_SUBS_jara where ID_ACCOUNT=? and msidn?=?
+            if (sAc.length == 2)
+                System.out.println("sAccount " + sAccount);
 
-            PreparedStatement pstDWHSubscriptorAccount =null;
-            if (sAc.length==1)
-                 pstDWHSubscriptorAccount = connOra.prepareStatement("select * from DWH_SUBS_jara where ID_ACCOUNT=? and ID_PRODUCT not in (5034,5035,5031,5032,5033,5057,5058,5058,5058,5059,5060,5060,5061,5062,5067,5067,5069,5069,5067,5069,5071,5071,5072,5068,5058,5069,5067,5073,5070,5071,5082,5083,5062,5058,5073,5069,5069)");
+            PreparedStatement pstDWHSubscriptorAccount = null;
+            if (sAc.length == 1)
+                pstDWHSubscriptorAccount = connOra.prepareStatement(
+                        "select * from DWH_SUBS_jara where ID_ACCOUNT=? and ID_PRODUCT not in (5034,5035,5031,5032,5033,5057,5058,5058,5058,5059,5060,5060,5061,5062,5067,5067,5069,5069,5067,5069,5071,5071,5072,5068,5058,5069,5067,5073,5070,5071,5082,5083,5062,5058,5073,5069,5069)");
             else {
                 pstDWHSubscriptorAccount = connOra.prepareStatement("select * from DWH_SUBS_jara where ID_ACCOUNT=? and MSISDN=?");
                 pstDWHSubscriptorAccount.setString(2, sAc[1]);
@@ -818,14 +821,13 @@ public class SUBSCRIBERS {
             TreeMap<String, cRegistro> oAbo, TreeMap<String, TreeSet<String>> mPaq, Connection con, PreparedStatement pInsCCAbo,
             PreparedStatement pInsBIAbo, PreparedStatement pInsCCSec, PreparedStatement pInsBISec, TreeSet<String> oS) throws SQLException {
 
-
         for (String treeKey : oAbo.keySet()) {
 
-            //Si a fecha de instalacion no es reciente, haces cambios sino te quedas con lo del tramitador
+            // Si a fecha de instalacion no es reciente, haces cambios sino te quedas con lo del tramitador
             PreparedStatement pstGG = con.prepareStatement("Select 1 from cc_abonados where cod_abonado=? and fec_instalacion<sysdate-50");
 
             cRegistro oFijo = oAbo.get(treeKey);
-            pstGG.setInt(1,oFijo.iCodAbonado);
+            pstGG.setInt(1, oFijo.iCodAbonado);
             ResultSet rsGG = pstGG.executeQuery();
             System.out.println("modifica");
             if (!rsGG.next()) {
@@ -1012,19 +1014,18 @@ public class SUBSCRIBERS {
                     }
                     rsCodSecCC.close();
                     // Updateamos lo anterior si hay de abonado servicio
-                    PreparedStatement pstUPCCA = con
-                            .prepareStatement("select cod_servicio,rowid, imp_precio from cc_abonado_servicio where cod_abonado =? and fec_hasta is null");
+                    PreparedStatement pstUPCCA = con.prepareStatement(
+                            "select cod_servicio,rowid, imp_precio from cc_abonado_servicio where cod_abonado =? and fec_hasta is null");
                     PreparedStatement pstUPCCAb = con.prepareStatement("UPDATE CC_ABONADO_SERVICIO SET FEC_HASTA=? WHERE ROWID =?");
                     pstUPCCA.setInt(1, oFijo.iCodAbonado);
                     ResultSet rsUPCCA = pstUPCCA.executeQuery();
                     // System.out.println(sPaq1[0] + " " + oFijo.FEC_DESDE_SERV.toString());
-                    int iSeg=0;
+                    int iSeg = 0;
                     while (rsUPCCA.next()) {
-                        if (rsUPCCA.getString(1)!=sServicio[0])
-                        {
-                            iSeg=1;
+                        if (rsUPCCA.getString(1) != sServicio[0]) {
+                            iSeg = 1;
                         }
-                        if (oS.contains(rsUPCCA.getString(1)) && iSeg==1) {
+                        if (oS.contains(rsUPCCA.getString(1)) && iSeg == 1) {
                             pstUPCCAb.setDate(1, oFijo.FEC_DESDE_SERV);
                             pstUPCCAb.setString(2, rsUPCCA.getString(2));
                             pstUPCCAb.executeUpdate();
@@ -1041,7 +1042,7 @@ public class SUBSCRIBERS {
                     pstUPBIA.setInt(1, oFijo.iCodAbonado);
                     ResultSet rsUPBIA = pstUPBIA.executeQuery();
                     while (rsUPBIA.next()) {
-                        if (oS.contains(rsUPBIA.getString(1)) && iSeg==1) {
+                        if (oS.contains(rsUPBIA.getString(1)) && iSeg == 1) {
                             pstUPBIAb.setDate(1, oFijo.FEC_DESDE_SERV);
                             pstUPBIAb.setString(2, rsUPBIA.getString(2));
                             pstUPBIAb.executeUpdate();
@@ -1052,7 +1053,7 @@ public class SUBSCRIBERS {
                     pstUPBIA.close();
                     pstUPBIAb.close();
 
-                    if (iSeg==1) {
+                    if (iSeg == 1) {
                         // Insertamos en abonado-servicio
                         // CC
                         pInsCC.setInt(1, iCodSecCC2);// COD_SEC
@@ -1113,7 +1114,7 @@ public class SUBSCRIBERS {
 
                         if (!sServicio[1].equals("null")) // Hay codigo servicio descuento
                         {
-                            //Busco que no exista el descuento si ya existe, no hago nada
+                            // Busco que no exista el descuento si ya existe, no hago nada
                             PreparedStatement oP = con.prepareStatement("select * from bi_abonadoservicio where cod_abonado=? and cod_servicio=?");
                             oP.setInt(1, oFijo.iCodAbonado);
                             oP.setInt(2, new Integer(sServicio[1]));
