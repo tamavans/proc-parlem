@@ -45,7 +45,7 @@ public class MasMovilParlemJschBAJAS {
             PreparedStatement ps = connOra.prepareStatement(
                     "select * from DWH_SUBSCRIPTION where msisdn=? and  status_id in (7,3,10) and id_product not in ('501','502','504','505','506','508','510','513','525','526','530','531','573','574','575','5004','5025','5040')");
             PreparedStatement pstmtClientes = connOra.prepareStatement(
-                    "select * from CC_ABONADOS a where TXT_TERMiNaL=? and fec_instalacion is not null and fec_hasta is null and cod_sec in (select max(cod_sec) from cc_abonados b where b.cod_abonado=a.cod_abonado)");
+                    "select * from CC_ABONADOS a where COD_PAQUETE NOT IN (50000,50001,50005) AND TXT_TERMiNaL=? and fec_instalacion is not null and fec_hasta is null and cod_sec in (select max(cod_sec) from cc_abonados b where b.cod_abonado=a.cod_abonado)");
 
             PreparedStatement upAboCC = connOra
                     .prepareStatement("update CC_ABONADO_servicio set fec_hasta =?,fec_baja=?   where fec_hasta is null and cod_abonado=?");

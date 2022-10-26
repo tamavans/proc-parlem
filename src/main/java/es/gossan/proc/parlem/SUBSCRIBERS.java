@@ -449,7 +449,7 @@ public class SUBSCRIBERS {
 
             for (String treeKey : oLip) {
                 PreparedStatement pstAbo2 = connOra.prepareStatement(
-                        "select * from cc_abonados where TXT_TERMINAL=? and cod_paquete not  in (10000,10001,10022,10023,12,10020,22,10095, 10096, 10098, 10099 , 10100,10101) and length(txt_terminal)=9  and fec_desde < sysdate and (fec_hasta is null or fec_hasta > sysdate)  ");
+                        "select * from cc_abonados where TXT_TERMINAL=? and cod_paquete not  in (10000,10001,10022,10023,12,10020,22,10095, 10096, 10098, 10099 , 10100,10101,50000,50001,50005) and length(txt_terminal)=9  and fec_desde < sysdate and (fec_hasta is null or fec_hasta > sysdate)  ");
                 pstAbo2.setString(1, treeKey);
 
                 ResultSet rs = pstAbo2.executeQuery();
@@ -468,7 +468,7 @@ public class SUBSCRIBERS {
             if (iCodCliente > 0) {
 
                 PreparedStatement pst = connOra.prepareStatement(
-                        "select * from cc_abonados where cod_cliente=? and cod_paquete not  in (10000,10001,10022,10023,12,10020,22,10095, 10096, 10098, 10099 , 10100,10101) and length(txt_terminal)=9 and txt_terminal like '%' and fec_desde < sysdate and (fec_hasta is null or fec_hasta > sysdate) and fec_instalacion is not null  ");
+                        "select * from cc_abonados where cod_cliente=? and cod_paquete not  in (10000,10001,10022,10023,12,10020,22,10095, 10096, 10098, 10099 , 10100,10101,50000,50001,50005) and length(txt_terminal)=9 and txt_terminal like '%' and fec_desde < sysdate and (fec_hasta is null or fec_hasta > sysdate) and fec_instalacion is not null  ");
 
                 TreeMap<String, cRegistro> oAbo = new TreeMap<String, cRegistro>();
                 pst.setInt(1, iCodCliente);
@@ -526,7 +526,7 @@ public class SUBSCRIBERS {
                     TreeSet<String> oLip2 = (TreeSet) oLip.clone();
                     for (String treeKey : oLip2) {
                         PreparedStatement pstAbo2 = connOra.prepareStatement(
-                                "select * from cc_abonados where TXT_TERMINAL=? and cod_cliente=? and cod_paquete not  in (10000,10001,10022,10023,12,10020,22) and length(txt_terminal)=9  and fec_desde < sysdate and fec_baja is not null  ");
+                                "select * from cc_abonados where TXT_TERMINAL=? and cod_cliente=? and cod_paquete not  in (10000,10001,10022,10023,12,10020,22,50000,50001,50005) and length(txt_terminal)=9  and fec_desde < sysdate and fec_baja is not null  ");
                         pstAbo2.setString(1, treeKey);
                         pstAbo2.setInt(2, iCodCliente);
 
