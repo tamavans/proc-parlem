@@ -79,7 +79,10 @@ public class Bonos2 {
 
                                                 psInsertCargos.setDouble(3, oD.doubleValue());
                                                 String sMov = "";
-                                                if (rsFees.getString("movement_type").equals("234")) {
+                                                if (rsFees.getString("movement_type").equals("234")
+                                                        || (rsFees.getString("movement_type").equals("240")
+                                                                && rsFees.getString("movement_description").equals("SVA IP FIJA"))) {
+
                                                     double oFactor = ((oD.doubleValue() * 100) / 12);
 
                                                     // Cliente con CIF o con NIF, hay 14,049586776859504 para residenciales
