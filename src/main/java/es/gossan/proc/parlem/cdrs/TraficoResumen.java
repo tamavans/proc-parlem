@@ -63,7 +63,7 @@ public class TraficoResumen {
                 if (sIdSubs == null) {
                     MSISDN.put(oZalma[6], oZalma[2]);
                 }
-
+    
                 if (sId == null) {
                     TreeMap<String, cRegistro> sId2 = new TreeMap<String, cRegistro>();
                     sId2.put(oZalma[6], new cRegistro(0l, oZalma[5], s));
