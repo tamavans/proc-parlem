@@ -66,7 +66,7 @@ public class Bonos {
         try {
             DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
 
-            String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@127.0.0.1:1521:XE";
+            String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
             int codPeriodo = Integer.parseInt(args[0]);
 
             Connection connection = DriverManager.getConnection(strConexionOra);

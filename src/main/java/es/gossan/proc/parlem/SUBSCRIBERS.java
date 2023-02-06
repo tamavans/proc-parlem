@@ -19,6 +19,9 @@ import org.joda.time.format.DateTimeFormatter;
 
 public class SUBSCRIBERS {
 
+    // Estos abonados no se tocan
+    TreeSet<Integer> abonadosBloqueados = new TreeSet<>();
+
     public class cRegistro {
 
         public String ID_SUBSCRIPCION = null;
@@ -76,7 +79,7 @@ public class SUBSCRIBERS {
 
             DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
             Connection connOra;
-            String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@127.0.0.1:1521:XE";
+            String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
 
             connOra = DriverManager.getConnection(strConexionOra);
             try {
@@ -85,6 +88,8 @@ public class SUBSCRIBERS {
             } catch (ArrayIndexOutOfBoundsException ppp) {
                 connOra.setAutoCommit(true);
             }
+
+            cargarAbonadosBloqueados(connOra);
 
             PreparedStatement pstmtIns = connOra.prepareStatement(
                     "INSERT INTO DWH_SUBS_jara (   ID_SUBSCRIPCION, ID_RATOR_SUBSCRIPTION, ID_ACCOUNT,    ICCID, ID_PRODUCT, PRODUCT_NAME,    MSISDN, DONOR_OPERATOR, ID_ORIGIN,    ORIGIN_NAME, INSTALL_DATE, INIT_DATE,    END_DATE, STATUS_ID, STATUS_NAME, USER_ID_CUSTOMER, LEAVING_REASON, FECHA_MODIFICACION) VALUES ( ?, ?, ?, ?, ?,   ?, ?, ?, ?, ?,   ?, ?, ?, ?, ?,   ?, ?,? )");
@@ -821,6 +826,23 @@ public class SUBSCRIBERS {
             TreeMap<String, cRegistro> oAbo, TreeMap<String, TreeSet<String>> mPaq, Connection con, PreparedStatement pInsCCAbo,
             PreparedStatement pInsBIAbo, PreparedStatement pInsCCSec, PreparedStatement pInsBISec, TreeSet<String> oS) throws SQLException {
 
+        boolean modificar = true;
+
+        for (String treeKey : oAbo.keySet()) {
+            cRegistro abonado = oAbo.get(treeKey);
+
+            if (abonadosBloqueados.contains(abonado.iCodAbonado)) {
+                System.out.println(String.format("Abonado %d a bloquear", abonado.iCodAbonado));
+                modificar = false;
+                break;
+            }
+        }
+
+        if (!modificar) {
+            System.out.println("Bloqueo de abonado confirmado");
+            return;
+        }
+
         for (String treeKey : oAbo.keySet()) {
 
             // Si a fecha de instalacion no es reciente, haces cambios sino te quedas con lo del tramitador
@@ -1254,4 +1276,25 @@ public class SUBSCRIBERS {
         }
     }
 
+    private void cargarAbonadosBloqueados(Connection conexion) throws SQLException {
+        // String sql = "SELECT COD_ABONADO FROM CC_ABONADOS A WHERE A.COD_SEC = (SELECT MAX (A_.COD_SEC) FROM CC_ABONADOS A_ WHERE A_.COD_ABONADO =
+        // A.COD_ABONADO) AND EXISTS (SELECT * FROM CC_ABONADO_SERVICIO ASE WHERE ASE.COD_SEC = (SELECT MAX (ASE_.COD_SEC) FROM CC_ABONADO_SERVICIO
+        // ASE_ WHERE ASE_.COD_SERVICIO = ASE.COD_SERVICIO AND ASE_.COD_ABONADO = ASE.COD_ABONADO) AND '01/02/2023' >= ASE.FEC_DESDE AND '01/02/2023'
+        // < NVL (ASE.FEC_HASTA, '01/01/4000') AND ASE.COD_ABONADO = A.COD_ABONADO AND ASE.COD_SERVICIO IN (SELECT COD_SERVICIO FROM
+        // MK_PAQUETE_SERVICIO PS WHERE PS.COD_SEC = (SELECT MAX (PS_.COD_SEC) FROM MK_PAQUETE_SERVICIO PS_ WHERE PS_.COD_PAQUETE = PS.COD_PAQUETE AND
+        // PS_.COD_SERVICIO = PS.COD_SERVICIO) AND PS.COD_PAQUETE = A.COD_PAQUETE AND '01/02/2023' >= PS.FEC_DESDE AND '01/02/2023' < NVL
+        // (PS.FEC_HASTA, '01/01/4000')) AND ASE.COD_SERVICIO IN (30022, 30139, 30140, 30141, 30142, 30143, 30147, 30151, 30152, 30153, 30154, 30157,
+        // 30158, 30159, 30185))";
+
+        // try (PreparedStatement ps = conexion.prepareStatement(sql);
+
+        // ResultSet rs = ps.executeQuery()) {
+
+        // while (rs.next()) {
+        // abonadosBloqueados.add(rs.getInt("COD_ABONADO"));
+        // }
+        // }
+
+        System.out.println(String.format("Cargado %d abonadosBloqueados", abonadosBloqueados.size()));
+    }
 }

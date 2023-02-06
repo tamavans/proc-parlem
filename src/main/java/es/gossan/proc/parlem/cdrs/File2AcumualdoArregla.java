@@ -17,7 +17,7 @@ public class File2AcumualdoArregla {
         // TODO Auto-generated method stub
         String sBaseDir = "/home/gossan/RA/Backups";
 
-        String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@127.0.0.1:1521:XE";
+        String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
 
         Connection connOra;
         try {
@@ -37,8 +37,8 @@ public class File2AcumualdoArregla {
                     // Print the names of files and directories
                     // System.out.println(pathname);
 
-                    System.out.println(pathname );
-                    System.out.println( pathname.substring(0, pathname.indexOf(".")));
+                    System.out.println(pathname);
+                    System.out.println(pathname.substring(0, pathname.indexOf(".")));
                     try {
                         File oFichero = new File(sBaseDir + "/" + args[0] + "/" + pathname);
                         FileInputStream fis = new FileInputStream(oFichero);
