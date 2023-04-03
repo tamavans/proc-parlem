@@ -13,7 +13,7 @@ public class Acumulado2File {
         // TODO Auto-generated method stub
         String sBaseDir = "/home/gossan/RA/Backups";
 
-        String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@127.0.0.1:1521:XE";
+        String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
 
         Connection connOra;
         try {
