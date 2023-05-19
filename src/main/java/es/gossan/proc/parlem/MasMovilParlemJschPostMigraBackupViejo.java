@@ -13,6 +13,7 @@ import java.util.Iterator;
 import java.util.TreeSet;
 import java.util.Vector;
 
+import org.apache.commons.lang3.StringUtils;
 import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
@@ -34,6 +35,12 @@ public class MasMovilParlemJschPostMigraBackupViejo {
         Channel channel = null;
         Session session = null;
         try {
+            String nombreFicheroToLoad = null;
+            try {
+                nombreFicheroToLoad = args[0];
+            } catch (ArrayIndexOutOfBoundsException a) {
+                // No es obligatorio
+            }
 
             DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
             Connection connOra;
@@ -87,12 +94,18 @@ public class MasMovilParlemJschPostMigraBackupViejo {
                 File oFExis = new File(sftp.lpwd() + "/" + file.getFilename());
 
                 java.util.Date oF1 = new java.util.Date();
-                // System.out.printf("DIrectory file : %s%n", file.getFilename());
-                // System.out.println(file.getAttrs().getMTime() + " " + file.getAttrs().getMtimeString());
-                long fechaLimite = oF1.getTime() / 1000 - 860000;
-                // System.out.println(file.getAttrs().getMTime() + " " + file.getAttrs().getMtimeString() + " " + fechaLimite);
-                if (fechaLimite > file.getAttrs().getMTime())
-                    continue;
+
+                if (StringUtils.isNotBlank(nombreFicheroToLoad)) {
+                    if (!StringUtils.equals(nombreFicheroToLoad, file.getFilename())) {
+                        continue;
+                    }
+                } else {
+                    long fechaLimite = oF1.getTime() / 1000 - 860000;
+
+                    if (fechaLimite > file.getAttrs().getMTime())
+                        continue;
+                }
+
                 System.out.printf("DIrectory file : %s%n", file.getFilename());
 
                 if (!oFExis.exists()) {
