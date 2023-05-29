@@ -865,6 +865,17 @@ public class SUBSCRIBERS {
             // System.out.println("OPA " + oFijo.toString());
             if (oFijo.sServicio != null) {
                 oFijo.FEC_DESDE_SERV = new Date(dtDesde.getMillis());
+                /*
+                 * Index 0 COD_SERVICIO
+                 * 
+                 * Index 1 COD_SERVICIO_DESCUENTO
+                 * 
+                 * Index 2 IMP_DESCUENTO
+                 * 
+                 * Index 3 NUM_MESES_DESCUENTO
+                 * 
+                 * Index 4 SERVICIO_EVITAR
+                 */
                 String[] sServicio = oFijo.sServicio.split(";");
                 if (sServicio != null && sServicio.length > 1) {
                     // insert select del maxmodificando el max y la fecha desde
