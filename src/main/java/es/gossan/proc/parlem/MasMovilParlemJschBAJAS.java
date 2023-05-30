@@ -23,6 +23,18 @@ public class MasMovilParlemJschBAJAS {
     private static final String COLUMNA_COD_ABONADO = "COD_ABONADO";
 
     public static void main(String[] args) {
+        DateTime fechaDesdeAplicarBaja;
+
+        try {
+            fechaDesdeAplicarBaja = DateTimeFormat.forPattern("yyyy-MM-dd HH:mm:ss").parseDateTime(args[0] + " 00:00:00");
+        } catch (UnsupportedOperationException | IllegalArgumentException e) {
+            System.out.print("El formato del parámetro [0] fecha-desde-aplicar-baja es yyyy-MM-dd");
+            return;
+        } catch (Exception e) {
+            System.out.print("Falta parámetro [0] fecha-desde-aplicar-baja con formato yyyy-MM-dd");
+            return;
+        }
+
         try {
             String strConexion = "jdbc:oracle:thin:BILLING/BILLING@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
 
@@ -43,7 +55,7 @@ public class MasMovilParlemJschBAJAS {
                                     "select * from DWH_SUBSCRIPTION where msisdn=? and  status_id in (7,3,10) and id_product not in ('501','502','504','505','506','508','510','513','525','526','530','531','573','574','575','5004','5025','5040')");
 
                             PreparedStatement psFindAbonadoGossan = conexion.prepareStatement(
-                                    "select * from CC_ABONADOS a where COD_PAQUETE NOT IN (50000,50001,50005,50006) AND TXT_TERMiNaL=? and fec_instalacion is not null and fec_hasta is null and cod_sec in (select max(cod_sec) from cc_abonados b where b.cod_abonado=a.cod_abonado)");
+                                    "select * from CC_ABONADOS a where COD_PAQUETE NOT IN (10093,10097,50000,50001,50002,50005,50006,50007,50008) AND TXT_TERMiNaL=? and fec_instalacion is not null and fec_hasta is null and cod_sec in (select max(cod_sec) from cc_abonados b where b.cod_abonado=a.cod_abonado)");
 
                             PreparedStatement psUpdateCcAbonadoServicio = conexion.prepareStatement(
                                     "update CC_ABONADO_servicio set fec_hasta =?,fec_baja=?   where fec_hasta is null and cod_abonado=?");
@@ -77,25 +89,29 @@ public class MasMovilParlemJschBAJAS {
                                             realizarBaja = !rsControlBajaDWH.next();
                                         }
 
+                                        DateTime fechaBaja = fmt.parseDateTime(rsBajasDWH.getString("END_DATE"));
+
+                                        if (realizarBaja) {
+                                            realizarBaja = fechaBaja.getMillis() >= fechaDesdeAplicarBaja.getMillis();
+                                        }
+
                                         if (realizarBaja) {
 
-                                            DateTime oFecha = fmt.parseDateTime(rsBajasDWH.getString("END_DATE"));
-
-                                            psUpdateCcAbonadoServicio.setTimestamp(1, new Timestamp(oFecha.getMillis()));
-                                            psUpdateCcAbonadoServicio.setTimestamp(2, new Timestamp(oFecha.getMillis()));
+                                            psUpdateCcAbonadoServicio.setTimestamp(1, new Timestamp(fechaBaja.getMillis()));
+                                            psUpdateCcAbonadoServicio.setTimestamp(2, new Timestamp(fechaBaja.getMillis()));
                                             psUpdateCcAbonadoServicio.setLong(3, rsFindAbonadoGossan.getLong(COLUMNA_COD_ABONADO));
                                             psUpdateCcAbonadoServicio.executeUpdate();
 
-                                            psUpdateBiAbonadoServicio.setTimestamp(1, new Timestamp(oFecha.getMillis()));
+                                            psUpdateBiAbonadoServicio.setTimestamp(1, new Timestamp(fechaBaja.getMillis()));
                                             psUpdateBiAbonadoServicio.setLong(2, rsFindAbonadoGossan.getLong(COLUMNA_COD_ABONADO));
                                             psUpdateBiAbonadoServicio.executeUpdate();
 
-                                            psUpdateCcAbonados.setTimestamp(1, new Timestamp(oFecha.getMillis()));
-                                            psUpdateCcAbonados.setTimestamp(2, new Timestamp(oFecha.getMillis()));
+                                            psUpdateCcAbonados.setTimestamp(1, new Timestamp(fechaBaja.getMillis()));
+                                            psUpdateCcAbonados.setTimestamp(2, new Timestamp(fechaBaja.getMillis()));
                                             psUpdateCcAbonados.setLong(3, rsFindAbonadoGossan.getLong(COLUMNA_COD_ABONADO));
                                             psUpdateCcAbonados.executeUpdate();
 
-                                            psUpdateBiAbonados.setTimestamp(1, new Timestamp(oFecha.getMillis()));
+                                            psUpdateBiAbonados.setTimestamp(1, new Timestamp(fechaBaja.getMillis()));
                                             psUpdateBiAbonados.setLong(2, rsFindAbonadoGossan.getLong(COLUMNA_COD_ABONADO));
                                             psUpdateBiAbonados.executeUpdate();
 
