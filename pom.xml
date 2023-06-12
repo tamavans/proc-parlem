@@ -59,12 +59,17 @@
 			<artifactId>jjwt</artifactId>
 			<version>0.7.0</version>
 		</dependency>
-		<!-- gossan -->
 		<dependency>
-			<groupId>es.gossan</groupId>
-			<artifactId>common-gossan</artifactId>
-			<version>0.0.1-SNAPSHOT</version>
+			<groupId>org.apache.httpcomponents</groupId>
+			<artifactId>httpclient</artifactId>
+			<version>4.5.12</version>
 		</dependency>
+		<dependency>
+			<groupId>com.jcraft</groupId>
+			<artifactId>jsch</artifactId>
+			<version>0.1.55</version>
+		</dependency>
+		<!-- gossan -->
 		<dependency>
 			<groupId>es.gossan.it</groupId>
 			<artifactId>gossan-client</artifactId>
