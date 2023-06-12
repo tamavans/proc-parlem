@@ -464,6 +464,9 @@ public class Cdrs {
         });
     }
 
+    /**
+     * Carga en el map las rows de cada cdr indexado por el NIF del cliente. Si el NIF existe será reemplazada la entrada
+     */
     private void cdrToMap(CdrFile cdrFile, Map<String, List<String>> mapCdrRow) throws GosException {
         ReaderCSV readerCSV = new ReaderCSV(StandardCharsets.UTF_8, CSV_SEPARATOR, CSV_QUOTE_CHARACTER, CSV_SKIP_LINES);
 
@@ -474,39 +477,6 @@ public class Cdrs {
             @Override
             public void accept(List<String> cdrRow) {
                 mapCdrRow.put(limpiarCadenaNull(cdrRow.get(KEY_CDR_FISCALIDNUMBER)), cdrRow);
-            }
-        });
-    }
-
-    private void procesarCdr(CdrFile cdrFile) throws GosException {
-        ReaderCSV readerCSV = new ReaderCSV(StandardCharsets.UTF_8, CSV_SEPARATOR, CSV_QUOTE_CHARACTER, CSV_SKIP_LINES);
-
-        List<List<String>> cdrList = readerCSV.readCdr(cdrFile);
-
-        // Dado que el fichero puede venir más de una vez el mismo cliente, nos quedamos con el último registro.
-        Map<String, List<String>> mapCdrRow = new TreeMap<>();
-
-        cdrList.forEach(new Consumer<List<String>>() {
-
-            @Override
-            public void accept(List<String> cdrRow) {
-                mapCdrRow.put(limpiarCadenaNull(cdrRow.get(KEY_CDR_FISCALIDNUMBER)), cdrRow);
-            }
-        });
-
-        // Proceso todos los cdrs
-        mapCdrRow.forEach(new BiConsumer<String, List<String>>() {
-
-            @Override
-            public void accept(String t, List<String> cdrRow) {
-                try {
-                    procesarRegistro(cdrRow);
-                } catch (GosException e) {
-                    listIncidencias.add(String.format("Warning procesando fichero %s: %s", cdrFile.getFile().getName(), e.getMessage()));
-                } catch (Exception e) {
-                    listIncidencias
-                            .add(String.format("Error procesando fichero %s: %s", cdrFile.getFile().getName(), Arrays.toString(e.getStackTrace())));
-                }
             }
         });
     }
