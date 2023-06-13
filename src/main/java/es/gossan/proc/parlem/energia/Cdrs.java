@@ -110,7 +110,7 @@ public class Cdrs {
     private static final String PARAM_COD_NUM_SERIE = OPERADOR + "_COD_NUM_SERIE";
 
     private static final char CSV_SEPARATOR = ';';
-    private static final char CSV_QUOTE_CHARACTER = '\'';
+    private static final char CSV_QUOTE_CHARACTER = '"';
     private static final int CSV_SKIP_LINES = 1;
 
     private static final int KEY_CDR_FISCALIDNUMBER = 0;
@@ -458,7 +458,8 @@ public class Cdrs {
                 } catch (GosException e) {
                     listIncidencias.add(String.format("Warning procesando registro %s: %s", cdrRow.toString(), e.getMessage()));
                 } catch (Exception e) {
-                    listIncidencias.add(String.format("Error procesando registro %s: %s", cdrRow.toString(), Arrays.toString(e.getStackTrace())));
+                    listIncidencias.add(String.format("Error procesando registro %s: %s [%s]", cdrRow.toString(), e.getMessage(),
+                            Arrays.toString(e.getStackTrace())));
                 }
             }
         });
