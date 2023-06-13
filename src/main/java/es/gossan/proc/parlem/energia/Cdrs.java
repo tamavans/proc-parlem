@@ -457,6 +457,9 @@ public class Cdrs {
                     procesarRegistro(cdrRow);
                 } catch (GosException e) {
                     listIncidencias.add(String.format("Warning procesando registro %s: %s", cdrRow.toString(), e.getMessage()));
+                } catch (ApiException e) {
+                    listIncidencias.add(String.format("Error procesando registro %s: %s [%s]", cdrRow.toString(), e.getResponseBody(),
+                            Arrays.toString(e.getStackTrace())));
                 } catch (Exception e) {
                     listIncidencias.add(String.format("Error procesando registro %s: %s [%s]", cdrRow.toString(), e.getMessage(),
                             Arrays.toString(e.getStackTrace())));
