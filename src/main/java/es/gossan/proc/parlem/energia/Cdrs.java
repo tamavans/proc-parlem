@@ -30,11 +30,13 @@ import es.gossan.it.gossan.client.api.ControllerMkPaquetesApi;
 import es.gossan.it.gossan.client.api.ControllerMkServiciosApi;
 import es.gossan.it.gossan.client.model.AbonadoServicioCCDTO;
 import es.gossan.it.gossan.client.model.AbonadosCCDTO;
+import es.gossan.it.gossan.client.model.AtributosDTO;
 import es.gossan.it.gossan.client.model.AuthenticationRequest;
 import es.gossan.it.gossan.client.model.AuthenticationResponse;
 import es.gossan.it.gossan.client.model.CATClienteDTO;
 import es.gossan.it.gossan.client.model.CatImpositivaBIDTO;
 import es.gossan.it.gossan.client.model.CiclosBIDTO;
+import es.gossan.it.gossan.client.model.ClienteAtributoCCDTO;
 import es.gossan.it.gossan.client.model.ClienteCCDTO;
 import es.gossan.it.gossan.client.model.DireccionCCDTO;
 import es.gossan.it.gossan.client.model.DireccionClienteCCDTO;
@@ -108,6 +110,8 @@ public class Cdrs {
     private static final String PARAM_MAIL_NOTIFICACIONES = OPERADOR + "_MAIL_NOTIFICACIONES";
     private static final String PARAM_COD_TIPO_CALLE = OPERADOR + "_COD_TIPO_CALLE";
     private static final String PARAM_COD_NUM_SERIE = OPERADOR + "_COD_NUM_SERIE";
+    private static final String PARAM_COD_ATRIBUTO_TIPO_CLIENTE_ENERGIA = OPERADOR + "_COD_ATRIBUTO_TIPO_CLIENTE_ENERGIA";
+    private static final String PARAM_VALOR_ATRIBUTO_TIPO_CLIENTE_ENERGIA = OPERADOR + "_VALOR_ATRIBUTO_TIPO_CLIENTE_ENERGIA";
 
     private static final char CSV_SEPARATOR = ';';
     private static final char CSV_QUOTE_CHARACTER = '"';
@@ -172,6 +176,8 @@ public class Cdrs {
     private String mailNotificaciones;
     private long codTipoCalle;
     private long codNumSerie;
+    private long codAtributoTipoClienteEnergia;
+    private String valorAtributoTipoClienteEnergia;
 
     private PaquetesMKDTO paqueteEnergia;
     private ServiciosMKDTO servicioEnergia;
@@ -359,6 +365,10 @@ public class Cdrs {
                 codTipoCalle = Integer.parseInt(paramLoop.getValor());
             } else if (paramLoop.getKey().equals(PARAM_COD_NUM_SERIE)) {
                 codNumSerie = Integer.parseInt(paramLoop.getValor());
+            } else if (paramLoop.getKey().equals(PARAM_COD_ATRIBUTO_TIPO_CLIENTE_ENERGIA)) {
+                codAtributoTipoClienteEnergia = Integer.parseInt(paramLoop.getValor());
+            } else if (paramLoop.getKey().equals(PARAM_VALOR_ATRIBUTO_TIPO_CLIENTE_ENERGIA)) {
+                valorAtributoTipoClienteEnergia = paramLoop.getValor();
             }
         }
 
@@ -415,6 +425,12 @@ public class Cdrs {
 
         if (codNumSerie == 0)
             throw new GosException(String.format(MESSAGE_FALTA_PARAMETRO, PARAM_COD_NUM_SERIE));
+
+        if (codAtributoTipoClienteEnergia == 0)
+            throw new GosException(String.format(MESSAGE_FALTA_PARAMETRO, PARAM_COD_ATRIBUTO_TIPO_CLIENTE_ENERGIA));
+
+        if (valorAtributoTipoClienteEnergia.isEmpty())
+            throw new GosException(String.format(MESSAGE_FALTA_PARAMETRO, PARAM_VALOR_ATRIBUTO_TIPO_CLIENTE_ENERGIA));
     }
 
     private void procesarCdrs() throws GosException {
@@ -879,6 +895,15 @@ public class Cdrs {
             cliente.setTxtNumtelf1(limpiarCadenaNull(cdrRow.get(KEY_CDR_PHONE1)));
             cliente.setTxtNumtelf2(limpiarCadenaNull(cdrRow.get(KEY_CDR_PHONE2)));
             cliente.setTxtEmail(limpiarCadenaNull(cdrRow.get(KEY_CDR_EMAIL)));
+
+            // Añado el atributo energía
+            cliente.setAtributos(new ArrayList<>());
+            ClienteAtributoCCDTO clienteAtributo = new ClienteAtributoCCDTO();
+            AtributosDTO atributo = new AtributosDTO();
+            atributo.setId(codAtributoTipoClienteEnergia);
+            clienteAtributo.setAtributo(atributo);
+            clienteAtributo.setValue(valorAtributoTipoClienteEnergia);
+            cliente.getAtributos().add(clienteAtributo);
 
             return controllerCcClienteApi.createUsingPOST(cliente);
         } else {
