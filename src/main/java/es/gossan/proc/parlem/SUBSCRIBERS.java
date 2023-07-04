@@ -3,24 +3,38 @@ package es.gossan.proc.parlem;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+import org.apache.commons.lang3.StringUtils;
 import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
 public class SUBSCRIBERS {
 
+    private static final String PATTERN_LOG_DATE = "yyyy-MM-dd HH:mm:ss";
+    private static final String PATTERN_LOG_FILE_YYYY_MM_DD = "yyyy-MM-dd";
+    private static final String LF = "\n";
+
     // Estos abonados no se tocan
-    TreeSet<Integer> abonadosBloqueados = new TreeSet<>();
+    private TreeSet<Integer> abonadosBloqueados = new TreeSet<>();
+    private boolean simulacion;
 
     public class cRegistro {
 
@@ -41,10 +55,11 @@ public class SUBSCRIBERS {
         public boolean bProcesado = false;
         public String sCruce = null;
         public int iCodCliente = 0;
-        public String sServicio = null;
+        public PrServicioParlemDWH sServicio = null;
         public String END_DATE = null;
         public Date FEC_DESDE_SERV = null;
         public String CUSTOMER = null;
+        public boolean fijo = false;
 
         @Override
         public String toString() {
@@ -54,6 +69,107 @@ public class SUBSCRIBERS {
 
         }
 
+    }
+
+    private class PrServicioParlemDWH {
+        private Long idPaquete;
+        private Long idMovil;
+        private Long codServicio;
+        private Long codServicioDescuento;
+        private Double impDescuento;
+        private Integer numMesesDescuento;
+        private List<Long> serviciosEvitar;
+
+        public Long getIdPaquete() {
+            return idPaquete;
+        }
+
+        public void setIdPaquete(Long idPaquete) {
+            this.idPaquete = idPaquete;
+        }
+
+        public Long getIdMovil() {
+            return idMovil;
+        }
+
+        public void setIdMovil(Long idMovil) {
+            this.idMovil = idMovil;
+        }
+
+        public Long getCodServicio() {
+            return codServicio;
+        }
+
+        public void setCodServicio(Long codServicio) {
+            this.codServicio = codServicio;
+        }
+
+        public Long getCodServicioDescuento() {
+            return codServicioDescuento;
+        }
+
+        public void setCodServicioDescuento(Long codServicioDescuento) {
+            this.codServicioDescuento = codServicioDescuento;
+        }
+
+        public Double getImpDescuento() {
+            return impDescuento;
+        }
+
+        public void setImpDescuento(Double impDescuento) {
+            this.impDescuento = impDescuento;
+        }
+
+        public Integer getNumMesesDescuento() {
+            return numMesesDescuento;
+        }
+
+        public void setNumMesesDescuento(Integer numMesesDescuento) {
+            this.numMesesDescuento = numMesesDescuento;
+        }
+
+        public List<Long> getServiciosEvitar() {
+            return serviciosEvitar;
+        }
+
+        public void setServiciosEvitar(List<Long> serviciosEvitar) {
+            this.serviciosEvitar = serviciosEvitar;
+        }
+
+        /**
+         * @param txtServiciosEvitar
+         *            Lista de servicios separados por punto y coma (;)
+         */
+        public void setTxtServiciosEvitar(String txtServiciosEvitar) {
+            this.serviciosEvitar = new ArrayList<>();
+
+            if (txtServiciosEvitar != null) {
+                for (String item : StringUtils.split(txtServiciosEvitar, ';')) {
+                    this.serviciosEvitar.add(Long.parseLong(item));
+                }
+            }
+        }
+
+        @Override
+        public String toString() {
+            StringBuilder txt = new StringBuilder();
+
+            txt.append(idPaquete);
+            txt.append(";");
+            txt.append(idMovil);
+            txt.append(";");
+            txt.append(codServicio);
+            txt.append(";");
+            txt.append(codServicioDescuento);
+            txt.append(";");
+            txt.append(impDescuento);
+            txt.append(";");
+            txt.append(numMesesDescuento);
+            txt.append(";");
+            txt.append(serviciosEvitar);
+
+            return txt.toString();
+        }
     }
 
     public static void main(String[] args) throws InterruptedException {
@@ -83,8 +199,10 @@ public class SUBSCRIBERS {
 
             connOra = DriverManager.getConnection(strConexionOra);
             try {
-                if (args[2] != null)
+                if (args[2] != null) {
                     connOra.setAutoCommit(false);
+                    simulacion = true;
+                }
             } catch (ArrayIndexOutOfBoundsException ppp) {
                 connOra.setAutoCommit(true);
             }
@@ -93,11 +211,6 @@ public class SUBSCRIBERS {
 
             PreparedStatement pstmtIns = connOra.prepareStatement(
                     "INSERT INTO DWH_SUBS_jara (   ID_SUBSCRIPCION, ID_RATOR_SUBSCRIPTION, ID_ACCOUNT,    ICCID, ID_PRODUCT, PRODUCT_NAME,    MSISDN, DONOR_OPERATOR, ID_ORIGIN,    ORIGIN_NAME, INSTALL_DATE, INIT_DATE,    END_DATE, STATUS_ID, STATUS_NAME, USER_ID_CUSTOMER, LEAVING_REASON, FECHA_MODIFICACION) VALUES ( ?, ?, ?, ?, ?,   ?, ?, ?, ?, ?,   ?, ?, ?, ?, ?,   ?, ?,? )");
-
-            PreparedStatement pUpdBI = connOra.prepareStatement(
-                    "update bi_abonados a set cod_paqueteservicio = ?, fec_hasta =? where cod_abonado=? and cod_sec = (select max(cod_sec)-1 from bi_abonados b where b.cod_abonado=a.cod_Abonado)");
-            PreparedStatement pUpdCC = connOra.prepareStatement(
-                    "update cc_abonados a set cod_paquete = ?, fec_hasta =? where cod_abonado=? and cod_sec = (select max(cod_sec)-1 from bi_abonados b where b.cod_abonado=a.cod_Abonado)");
 
             PreparedStatement pInsCC = connOra
                     .prepareStatement(" INSERT INTO CC_ABONADO_SERVICIO (  COD_SEC, COD_ABONADO, COD_SERVICIO,  FEC_DESDE, FEC_HASTA, IMP_PRECIO,  "
@@ -147,19 +260,39 @@ public class SUBSCRIBERS {
             PreparedStatement Pr = connOra.prepareStatement("Select * from PR_SERVICIO_PARLEM_DWH");
 
             ResultSet rsPr = Pr.executeQuery();
-            TreeMap<String, String> oM1 = new TreeMap<String, String>();
+            TreeMap<String, PrServicioParlemDWH> oM1 = new TreeMap<>();
             oErrores = new TreeSet<String>();
 
             while (rsPr.next()) {
-                String sPa = rsPr.getString("ID_PAQUETE");
-                if (rsPr.wasNull())
-                    sPa = "nulo";
-                String sIdMovil = rsPr.getString("ID_MOVIL");
-                if (rsPr.wasNull())
-                    sIdMovil = "nulo";
-                oM1.put(sPa + ";" + sIdMovil, rsPr.getString("COD_SERVICIO") + ";" + rsPr.getString("COD_SERVICIO_DESCUENTO") + ";"
-                        + rsPr.getString("IMP_DESCUENTO") + ";" + rsPr.getString("NUM_MESES_DESCUENTO") + ";" + rsPr.getString("SERVICIO_EVITAR"));
+                PrServicioParlemDWH prServicioParlemDWH = new PrServicioParlemDWH();
 
+                prServicioParlemDWH.setIdPaquete(rsPr.getLong("ID_PAQUETE"));
+                if (rsPr.wasNull()) {
+                    prServicioParlemDWH.setIdPaquete(null);
+                }
+
+                prServicioParlemDWH.setIdMovil(rsPr.getLong("ID_MOVIL"));
+                if (rsPr.wasNull()) {
+                    prServicioParlemDWH.setIdMovil(null);
+                }
+
+                prServicioParlemDWH.setCodServicio(rsPr.getLong("COD_SERVICIO"));
+
+                prServicioParlemDWH.setCodServicioDescuento(rsPr.getLong("COD_SERVICIO_DESCUENTO"));
+                if (rsPr.wasNull()) {
+                    prServicioParlemDWH.setCodServicioDescuento(null);
+                }
+
+                prServicioParlemDWH.setImpDescuento(rsPr.getDouble("IMP_DESCUENTO"));
+                prServicioParlemDWH.setNumMesesDescuento(rsPr.getInt("NUM_MESES_DESCUENTO"));
+                prServicioParlemDWH.setTxtServiciosEvitar(rsPr.getString("SERVICIO_EVITAR"));
+
+                StringBuilder key = new StringBuilder();
+                key.append(prServicioParlemDWH.getIdPaquete() == null ? "nulo" : prServicioParlemDWH.getIdPaquete());
+                key.append(";");
+                key.append(prServicioParlemDWH.getIdMovil() == null ? "nulo" : prServicioParlemDWH.getIdMovil());
+
+                oM1.put(key.toString(), prServicioParlemDWH);
             }
             rsPr.close();
 
@@ -402,7 +535,7 @@ public class SUBSCRIBERS {
 
                     }
                     for (String treeKey : oAccount) {
-                        HazCambios(treeKey, connOra, oM1, pUpdBI, pUpdCC, pInsBI, pInsCC, pInsBIAbo, pInsCCAbo, pInsBISec, pInsCCSec, oS, mPaq);
+                        HazCambios(treeKey, connOra, oM1, pInsBI, pInsCC, pInsBIAbo, pInsCCAbo, pInsBISec, pInsCCSec, oS, mPaq);
                     }
                     // si es de account posiblemente sea un cambio a convergente o quitarlo
 
@@ -418,9 +551,9 @@ public class SUBSCRIBERS {
 
     }
 
-    public int HazCambios(String sAccount, Connection connOra, TreeMap<String, String> oM1, PreparedStatement pUpdBI, PreparedStatement pUpdCC,
-            PreparedStatement pInsBI, PreparedStatement pInsCC, PreparedStatement pInsBIAbo, PreparedStatement pInsCCAbo, PreparedStatement pInsBISec,
-            PreparedStatement pInsCCSec, TreeSet<String> oS, TreeMap<String, TreeSet<String>> mPaq) {
+    public int HazCambios(String sAccount, Connection connOra, TreeMap<String, PrServicioParlemDWH> oM1, PreparedStatement pInsBI,
+            PreparedStatement pInsCC, PreparedStatement pInsBIAbo, PreparedStatement pInsCCAbo, PreparedStatement pInsBISec,
+            PreparedStatement pInsCCSec, TreeSet<String> oS, TreeMap<String, TreeSet<String>> mPaq) throws IOException {
         // TODO Auto-generated method stub
 
         try {
@@ -561,7 +694,7 @@ public class SUBSCRIBERS {
                         }
                         // System.out.println("LOG " + oAbo.get(treeKey).toString());
                     }
-                    modificarBD(pUpdCC, pUpdBI, pInsCC, pInsBI, oAbo, mPaq, connOra, pInsCCAbo, pInsBIAbo, pInsCCSec, pInsBISec, oS);
+                    modificarBD(pInsCC, pInsBI, oAbo, mPaq, connOra, pInsCCAbo, pInsBIAbo, pInsCCSec, pInsBISec, oS);
                     return 0;
                 } else {
                     System.out.println("LOG " + iCodCliente);
@@ -578,7 +711,7 @@ public class SUBSCRIBERS {
 
     }
 
-    public void getPRDWH(TreeMap<String, cRegistro> oAbo, TreeMap<String, String> oM1) {
+    public void getPRDWH(TreeMap<String, cRegistro> oAbo, TreeMap<String, PrServicioParlemDWH> oM1) {
         for (String treeKey : getKey(oAbo, "fijo")) {
             // System.out.println(treeKey + " " + oAbo.get(treeKey).ID_ACCOUNT + " " + oAbo.get(treeKey).MSISDN);
 
@@ -686,12 +819,17 @@ public class SUBSCRIBERS {
                                 || (oAbo.get(treeKey).ID_PRODUCT.equals("5048") && oAbo.get(treeKey2).ID_PRODUCT.equals("607"))
 
                                 || (oAbo.get(treeKey).ID_PRODUCT.equals("5030") && oAbo.get(treeKey2).ID_PRODUCT.equals("607")))) {
-                            String sRes = (String) oM1.get(oAbo.get(treeKey).ID_PRODUCT + ";" + oAbo.get(treeKey2).ID_PRODUCT);
+
+                            PrServicioParlemDWH sRes = oM1.get(oAbo.get(treeKey).ID_PRODUCT + ";" + oAbo.get(treeKey2).ID_PRODUCT);
+
                             cRegistro oMov = oAbo.get(treeKey2);
                             oMov.sCruce = treeKey;
-                            if (sRes != null)
-                                oMov.sServicio = "fijo";
+                            if (sRes != null) {
+                                oMov.sServicio = sRes;
+                                oMov.fijo = true;
+                            }
                             oAbo.put(treeKey2, oMov);
+
                             cRegistro oFijo = oAbo.get(treeKey);
                             oFijo.sCruce = treeKey2;
                             if (sRes != null)
@@ -713,13 +851,16 @@ public class SUBSCRIBERS {
                                 && (oAbo.get(treeKey2).ID_PRODUCT.equals("585") || oAbo.get(treeKey2).ID_PRODUCT.equals("593")
                                         || oAbo.get(treeKey2).ID_PRODUCT.equals("609") || oAbo.get(treeKey2).ID_PRODUCT.equals("649"))) {
 
-                            String sRes = (String) oM1.get("-1;" + oAbo.get(treeKey2).ID_PRODUCT);
+                            PrServicioParlemDWH sRes = oM1.get("-1;" + oAbo.get(treeKey2).ID_PRODUCT);
 
                             cRegistro oMov = oAbo.get(treeKey2);
                             oMov.sCruce = treeKey;
-                            if (sRes != null)
-                                oMov.sServicio = "fijo";
+                            if (sRes != null) {
+                                oMov.sServicio = sRes;
+                                oMov.fijo = true;
+                            }
                             oAbo.put(treeKey2, oMov);
+
                             cRegistro oFijo = oAbo.get(treeKey);
                             oFijo.sCruce = treeKey2;
                             if (sRes != null)
@@ -758,12 +899,14 @@ public class SUBSCRIBERS {
                             && !(oAbo.get(treeKey2).ID_PRODUCT.equals("5031") || oAbo.get(treeKey2).ID_PRODUCT.equals("5032")
                                     || oAbo.get(treeKey2).ID_PRODUCT.equals("5033") || oAbo.get(treeKey2).ID_PRODUCT.equals("5034")
                                     || oAbo.get(treeKey2).ID_PRODUCT.equals("5035") || oAbo.get(treeKey2).ID_PRODUCT.equals("5057"))) {
-                        String sRes = (String) oM1.get(oAbo.get(treeKey).ID_PRODUCT + ";" + oAbo.get(treeKey2).ID_PRODUCT);
+                        PrServicioParlemDWH sRes = oM1.get(oAbo.get(treeKey).ID_PRODUCT + ";" + oAbo.get(treeKey2).ID_PRODUCT);
                         if (sRes != null) {
                             cRegistro oMov = oAbo.get(treeKey2);
                             oMov.sCruce = treeKey;
-                            oMov.sServicio = "fijo";
+                            oMov.sServicio = sRes;
+                            oMov.fijo = true;
                             oAbo.put(treeKey2, oMov);
+
                             cRegistro oFijo = oAbo.get(treeKey);
                             oFijo.sCruce = treeKey2;
                             oFijo.sServicio = sRes;
@@ -779,7 +922,7 @@ public class SUBSCRIBERS {
         // Tercera iteracion sobre fijos,,, para buscar si no tiene posible cruce
         for (String treeKey : getKey(oAbo, "fijo")) {
             if (oAbo.get(treeKey).sCruce == null) {
-                String sRes = (String) oM1.get(oAbo.get(treeKey).ID_PRODUCT + ";nulo");
+                PrServicioParlemDWH sRes = oM1.get(oAbo.get(treeKey).ID_PRODUCT + ";nulo");
                 if (sRes != null) {
                     cRegistro oFijo = oAbo.get(treeKey);
                     oFijo.sServicio = sRes;
@@ -790,7 +933,7 @@ public class SUBSCRIBERS {
         }
         for (String treeKey : getKey(oAbo, "movil")) {
             if (oAbo.get(treeKey).sCruce == null) {
-                String sRes = (String) oM1.get("nulo;" + oAbo.get(treeKey).ID_PRODUCT);
+                PrServicioParlemDWH sRes = oM1.get("nulo;" + oAbo.get(treeKey).ID_PRODUCT);
                 if (sRes != null) {
                     cRegistro oMovil = oAbo.get(treeKey);
                     oMovil.sServicio = sRes;
@@ -822,9 +965,9 @@ public class SUBSCRIBERS {
         return sS;
     }
 
-    void modificarBD(PreparedStatement pUpdCC, PreparedStatement pUpdBI, PreparedStatement pInsCC, PreparedStatement pInsBI,
-            TreeMap<String, cRegistro> oAbo, TreeMap<String, TreeSet<String>> mPaq, Connection con, PreparedStatement pInsCCAbo,
-            PreparedStatement pInsBIAbo, PreparedStatement pInsCCSec, PreparedStatement pInsBISec, TreeSet<String> oS) throws SQLException {
+    void modificarBD(PreparedStatement pInsCC, PreparedStatement pInsBI, TreeMap<String, cRegistro> oAbo, TreeMap<String, TreeSet<String>> mPaq,
+            Connection con, PreparedStatement pInsCCAbo, PreparedStatement pInsBIAbo, PreparedStatement pInsCCSec, PreparedStatement pInsBISec,
+            TreeSet<String> oS) throws SQLException, IOException {
 
         boolean modificar = true;
 
@@ -865,22 +1008,11 @@ public class SUBSCRIBERS {
             // System.out.println("OPA " + oFijo.toString());
             if (oFijo.sServicio != null) {
                 oFijo.FEC_DESDE_SERV = new Date(dtDesde.getMillis());
-                /*
-                 * Index 0 COD_SERVICIO
-                 * 
-                 * Index 1 COD_SERVICIO_DESCUENTO
-                 * 
-                 * Index 2 IMP_DESCUENTO
-                 * 
-                 * Index 3 NUM_MESES_DESCUENTO
-                 * 
-                 * Index 4 SERVICIO_EVITAR
-                 */
-                String[] sServicio = oFijo.sServicio.split(";");
-                if (sServicio != null && sServicio.length > 1) {
+
+                if (!oFijo.fijo) {
                     // insert select del maxmodificando el max y la fecha desde
                     // update del max -1 , fecha hasta y el paquete
-                    TreeSet<String> sPaq = mPaq.get(sServicio[0]);
+                    TreeSet<String> sPaq = mPaq.get(oFijo.sServicio.getCodServicio().toString());
                     String[] sPaq1 = null;
                     DateTime oFecAux = new DateTime(dtDesde);
                     for (String keyS : sPaq) {
@@ -908,7 +1040,7 @@ public class SUBSCRIBERS {
 
                     // System.out.println("OPA2 " + oFijo.toString());
 
-                    if (oFijo.ID_PRODUCT.equals("649") && (sServicio[0].equals("10288") || sServicio[0].equals("10289"))) {
+                    if (oFijo.ID_PRODUCT.equals("649") && (oFijo.sServicio.getCodServicio() == 10288 || oFijo.sServicio.getCodServicio() == 10289)) {
                         System.out.println("OPA4 " + oFijo.toString());
                         {
                             PreparedStatement pstUPCCA = con.prepareStatement(
@@ -920,7 +1052,7 @@ public class SUBSCRIBERS {
                             ResultSet rsUPCCA = pstUPCCA.executeQuery();
                             // System.out.println(sPaq1[0] + " " + oFijo.FEC_DESDE_SERV.toString());
                             if (rsUPCCA.next()) {
-                                sServicio[0] = "10288";
+                                oFijo.sServicio.setCodServicio(10288l);
                             }
 
                             rsUPCCA.close();
@@ -936,7 +1068,7 @@ public class SUBSCRIBERS {
                             ResultSet rsUPCCA = pstUPCCA.executeQuery();
                             // System.out.println(sPaq1[0] + " " + oFijo.FEC_DESDE_SERV.toString());
                             if (rsUPCCA.next()) {
-                                sServicio[0] = "10289";
+                                oFijo.sServicio.setCodServicio(10289l);
                             }
 
                             rsUPCCA.close();
@@ -944,24 +1076,27 @@ public class SUBSCRIBERS {
                         }
                     }
 
-                    if (sServicio[4] != null && !sServicio[4].equals("null") && sServicio[4].length() > 1) {
+                    if (oFijo.sServicio.getServiciosEvitar() != null && !oFijo.sServicio.getServiciosEvitar().isEmpty()) {
 
-                        PreparedStatement pstUPCCA = con.prepareStatement(
-                                "select cod_servicio from cc_abonado_servicio where cod_abonado =? and cod_servicio=? and fec_hasta is null");
+                        for (Long servicioEvitar : oFijo.sServicio.getServiciosEvitar()) {
 
-                        pstUPCCA.setInt(1, oFijo.iCodAbonado);
-                        pstUPCCA.setString(2, sServicio[4]);
+                            PreparedStatement pstUPCCA = con.prepareStatement(
+                                    "select cod_servicio from cc_abonado_servicio where cod_abonado =? and cod_servicio=? and fec_hasta is null");
 
-                        ResultSet rsUPCCA = pstUPCCA.executeQuery();
-                        // System.out.println(sPaq1[0] + " " + oFijo.FEC_DESDE_SERV.toString());
-                        if (rsUPCCA.next()) {
+                            pstUPCCA.setInt(1, oFijo.iCodAbonado);
+                            pstUPCCA.setLong(2, servicioEvitar);
+
+                            ResultSet rsUPCCA = pstUPCCA.executeQuery();
+                            // System.out.println(sPaq1[0] + " " + oFijo.FEC_DESDE_SERV.toString());
+                            if (rsUPCCA.next()) {
+                                rsUPCCA.close();
+                                pstUPCCA.close();
+                                // System.out.println("OPA " + oFijo.toString());
+                                return;
+                            }
                             rsUPCCA.close();
                             pstUPCCA.close();
-                            // System.out.println("OPA " + oFijo.toString());
-                            return;
                         }
-                        rsUPCCA.close();
-                        pstUPCCA.close();
                     }
 
                     // si mi cambio ya esta en bd updatea solo
@@ -1028,10 +1163,14 @@ public class SUBSCRIBERS {
                         pInsBIAbo.setInt(3, oFijo.iCodAbonado);
                         pInsBIAbo.executeUpdate();
 
+                        logInsertBIAbonado(oFijo.iCodAbonado, sPaq1[0], oFijo.FEC_DESDE_SERV);
+
                         pInsCCAbo.setDate(1, oFijo.FEC_DESDE_SERV);
                         pInsCCAbo.setString(2, sPaq1[0]);
                         pInsCCAbo.setInt(3, oFijo.iCodAbonado);
                         pInsCCAbo.executeUpdate();
+
+                        logInsertCCAbonado(oFijo.iCodAbonado, sPaq1[0], oFijo.FEC_DESDE_SERV);
 
                     }
                     rsSAbo.close();
@@ -1039,7 +1178,7 @@ public class SUBSCRIBERS {
                     // System.out.println("OPA4 " + oFijo.toString());
 
                     pInsCCSec.setInt(1, oFijo.iCodAbonado);
-                    pInsCCSec.setInt(2, new Integer(sServicio[0]));
+                    pInsCCSec.setLong(2, oFijo.sServicio.getCodServicio());
                     ResultSet rsCodSecCC = pInsCCSec.executeQuery();
                     int iCodSecCC2 = 1;
                     while (rsCodSecCC.next()) {
@@ -1055,13 +1194,15 @@ public class SUBSCRIBERS {
                     // System.out.println(sPaq1[0] + " " + oFijo.FEC_DESDE_SERV.toString());
                     int iSeg = 0;
                     while (rsUPCCA.next()) {
-                        if (rsUPCCA.getString(1) != sServicio[0]) {
+                        if (rsUPCCA.getLong(1) != oFijo.sServicio.getCodServicio()) {
                             iSeg = 1;
                         }
                         if (oS.contains(rsUPCCA.getString(1)) && iSeg == 1) {
                             pstUPCCAb.setDate(1, oFijo.FEC_DESDE_SERV);
                             pstUPCCAb.setString(2, rsUPCCA.getString(2));
                             pstUPCCAb.executeUpdate();
+
+                            logUpdateCCAbonadoServicio(rsUPCCA.getString(2), oFijo.FEC_DESDE_SERV);
                         }
 
                     }
@@ -1079,6 +1220,8 @@ public class SUBSCRIBERS {
                             pstUPBIAb.setDate(1, oFijo.FEC_DESDE_SERV);
                             pstUPBIAb.setString(2, rsUPBIA.getString(2));
                             pstUPBIAb.executeUpdate();
+
+                            logUpdateBIAbonadoServicio(rsUPBIA.getString(2), oFijo.FEC_DESDE_SERV);
                         }
 
                     }
@@ -1091,7 +1234,7 @@ public class SUBSCRIBERS {
                         // CC
                         pInsCC.setInt(1, iCodSecCC2);// COD_SEC
                         pInsCC.setInt(2, oFijo.iCodAbonado);// COD_ABONADO
-                        pInsCC.setString(3, sServicio[0]);// COD_SERVICIO
+                        pInsCC.setLong(3, oFijo.sServicio.getCodServicio());// COD_SERVICIO
 
                         pInsCC.setDate(4, oFijo.FEC_DESDE_SERV);// FEC_DESDE,
                         pInsCC.setDate(5, null);// FEC_HASTA,
@@ -1117,8 +1260,10 @@ public class SUBSCRIBERS {
                         pInsCC.setNull(20, java.sql.Types.INTEGER);// NUM_DESCUENTO)
                         pInsCC.executeUpdate();
 
+                        logInsertCCAbonadoServicio(oFijo.iCodAbonado, oFijo.sServicio.getCodServicio(), iCodSecCC2);
+
                         pInsBISec.setInt(1, oFijo.iCodAbonado);
-                        pInsBISec.setInt(2, new Integer(sServicio[0]));
+                        pInsBISec.setLong(2, oFijo.sServicio.getCodServicio());
                         ResultSet rsCodSecBI = pInsBISec.executeQuery();
                         int iCodSecBI = 1;
                         while (rsCodSecBI.next()) {
@@ -1126,10 +1271,10 @@ public class SUBSCRIBERS {
                         }
                         rsCodSecBI.close();
 
-                        // System.out.println(oFijo.iCodAbonado + " " + sServicio[0]);
+                        // System.out.println(oFijo.iCodAbonado + " " + oFijo.sServicio.getCodServicio());
                         pInsBI.setInt(1, oFijo.iCodAbonado);// COD_ABONADO
                         pInsBI.setInt(2, iCodSecBI);// COD_SEC
-                        pInsBI.setString(3, sServicio[0]);// COD_SERVICIO
+                        pInsBI.setLong(3, oFijo.sServicio.getCodServicio());// COD_SERVICIO
 
                         pInsBI.setDate(4, oFijo.FEC_DESDE_SERV);// FEC_DESDE,
                         pInsBI.setDate(5, null);// FEC_HASTA,
@@ -1145,12 +1290,14 @@ public class SUBSCRIBERS {
                         pInsBI.setNull(14, java.sql.Types.INTEGER);// NUM_DESCUENTO,
                         pInsBI.executeUpdate();
 
-                        if (!sServicio[1].equals("null")) // Hay codigo servicio descuento
+                        logInsertBIAbonadoServicio(oFijo.iCodAbonado, oFijo.sServicio.getCodServicio(), iCodSecBI);
+
+                        if (oFijo.sServicio.getCodServicioDescuento() != null) // Hay codigo servicio descuento
                         {
                             // Busco que no exista el descuento si ya existe, no hago nada
                             PreparedStatement oP = con.prepareStatement("select * from bi_abonadoservicio where cod_abonado=? and cod_servicio=?");
                             oP.setInt(1, oFijo.iCodAbonado);
-                            oP.setInt(2, new Integer(sServicio[1]));
+                            oP.setLong(2, oFijo.sServicio.getCodServicioDescuento());
 
                             boolean iEnco = false;
                             ResultSet rP = oP.executeQuery();
@@ -1169,13 +1316,13 @@ public class SUBSCRIBERS {
                                 else
                                     oFecDesde = new DateTime(oFijo.FEC_INSTALACION.getTime());
 
-                                DateTime oFecHasta = oFecDesde.plusMonths(new Integer(sServicio[3]).intValue());
+                                DateTime oFecHasta = oFecDesde.plusMonths(oFijo.sServicio.getNumMesesDescuento());
 
                                 {
                                     // Insertamos en abonado-servicio
                                     // CC
                                     pInsCCSec.setInt(1, oFijo.iCodAbonado);
-                                    pInsCCSec.setInt(2, new Integer(sServicio[1]));
+                                    pInsCCSec.setLong(2, oFijo.sServicio.getCodServicioDescuento());
                                     ResultSet rsCodSecCC2 = pInsCCSec.executeQuery();
                                     int iCodSecCC22 = 1;
                                     while (rsCodSecCC2.next()) {
@@ -1186,7 +1333,7 @@ public class SUBSCRIBERS {
 
                                     pInsCC.setInt(1, iCodSecCC22);// COD_SEC
                                     pInsCC.setInt(2, oFijo.iCodAbonado);// COD_ABONADO
-                                    pInsCC.setString(3, sServicio[1]);// COD_SERVICIO
+                                    pInsCC.setLong(3, oFijo.sServicio.getCodServicioDescuento());// COD_SERVICIO
 
                                     pInsCC.setDate(4, new Date(oFecDesde.getMillis()));// FEC_DESDE,
                                     if (oFijo.END_DATE == null)
@@ -1195,8 +1342,7 @@ public class SUBSCRIBERS {
                                         pInsCC.setString(5, oFijo.END_DATE);// FEC_HASTA,
 
                                     pInsCC.setString(5, oFecHasta.toString(fmt));// FEC_HASTA,
-                                    Double oD2 = new Double(sServicio[2]);
-                                    pInsCC.setDouble(6, oD2.doubleValue());// IMP_PRECIO,
+                                    pInsCC.setDouble(6, oFijo.sServicio.getImpDescuento());// IMP_PRECIO,
                                     pInsCC.setInt(7, 1);// NUM_CICLOS_FACT,
                                     pInsCC.setNull(8, java.sql.Types.INTEGER);// NUM_CICLOS_APLICAR,
                                     pInsCC.setInt(9, 1);// IND_FACTURABLE, " + "
@@ -1215,7 +1361,7 @@ public class SUBSCRIBERS {
                                     pInsCC.executeUpdate();
 
                                     pInsBISec.setInt(1, oFijo.iCodAbonado);
-                                    pInsBISec.setInt(2, new Integer(sServicio[1]));
+                                    pInsBISec.setLong(2, oFijo.sServicio.getCodServicioDescuento());
                                     ResultSet rsCodSec222 = pInsBISec.executeQuery();
                                     int iCodS22 = 1;
                                     while (rsCodSec222.next()) {
@@ -1225,7 +1371,7 @@ public class SUBSCRIBERS {
 
                                     pInsBI.setInt(1, oFijo.iCodAbonado);// COD_ABONADO
                                     pInsBI.setInt(2, iCodS22);// COD_SEC
-                                    pInsBI.setString(3, sServicio[1]);// COD_SERVICIO
+                                    pInsBI.setLong(3, oFijo.sServicio.getCodServicioDescuento());// COD_SERVICIO
                                     pInsBI.setDate(4, new Date(oFecDesde.getMillis()));// FEC_DESDE,
                                     if (oFijo.END_DATE == null)
                                         pInsBI.setString(5, oFecHasta.toString(fmt));// FEC_HASTA,
@@ -1235,8 +1381,8 @@ public class SUBSCRIBERS {
                                     pInsBI.setInt(6, 1);// NUM_CONTADOR_DESC,
                                     pInsBI.setInt(7, 1);// NUM_CONTADOR_ORIG,
                                     pInsBI.setNull(8, java.sql.Types.VARCHAR);// COD_EMPRESA,
-                                    pInsBI.setDouble(9, oD2.doubleValue());// IMP_SERVICIO, " + "
-                                    pInsBI.setString(10, sServicio[3]);// ;NUM_CICLOS_APLICAR_SERVICIO,
+                                    pInsBI.setDouble(9, oFijo.sServicio.getImpDescuento());// IMP_SERVICIO, " + "
+                                    pInsBI.setInt(10, oFijo.sServicio.getNumMesesDescuento());// ;NUM_CICLOS_APLICAR_SERVICIO,
                                     pInsBI.setInt(11, 1);// IND_PRORRATEO,
                                     pInsBI.setInt(12, 1);// NUM_UNIDADES, "
                                     pInsBI.setInt(13, 0);// + " IND_TIPO_DESCUENTO,
@@ -1247,41 +1393,43 @@ public class SUBSCRIBERS {
                         }
                     }
                 } else {
-                    if (sServicio.length == 1 && sServicio[0].equals("fijo")) {
-                        PreparedStatement pstUPCCA = con
-                                .prepareStatement("select cod_servicio,rowid from cc_abonado_servicio where cod_abonado =? and fec_hasta is null");
-                        PreparedStatement pstUPCCAb = con.prepareStatement("UPDATE CC_ABONADO_SERVICIO SET FEC_HASTA=? WHERE ROWID =?");
-                        pstUPCCA.setInt(1, oFijo.iCodAbonado);
-                        ResultSet rsUPCCA = pstUPCCA.executeQuery();
-                        // System.out.println("11 " + oFijo.FEC_DESDE_SERV.toString());
-                        while (rsUPCCA.next()) {
-                            if (oS.contains(rsUPCCA.getString(1))) {
-                                pstUPCCAb.setDate(1, oFijo.FEC_DESDE_SERV);
-                                pstUPCCAb.setString(2, rsUPCCA.getString(2));
-                                pstUPCCAb.executeUpdate();
-                            }
+                    PreparedStatement pstUPCCA = con
+                            .prepareStatement("select cod_servicio,rowid from cc_abonado_servicio where cod_abonado =? and fec_hasta is null");
+                    PreparedStatement pstUPCCAb = con.prepareStatement("UPDATE CC_ABONADO_SERVICIO SET FEC_HASTA=? WHERE ROWID =?");
+                    pstUPCCA.setInt(1, oFijo.iCodAbonado);
+                    ResultSet rsUPCCA = pstUPCCA.executeQuery();
+                    // System.out.println("11 " + oFijo.FEC_DESDE_SERV.toString());
+                    while (rsUPCCA.next()) {
+                        if (oS.contains(rsUPCCA.getString(1))) {
+                            pstUPCCAb.setDate(1, oFijo.FEC_DESDE_SERV);
+                            pstUPCCAb.setString(2, rsUPCCA.getString(2));
+                            pstUPCCAb.executeUpdate();
 
+                            logUpdateCCAbonadoServicio(rsUPCCA.getString(2), oFijo.FEC_DESDE_SERV);
                         }
-                        rsUPCCA.close();
-                        pstUPCCA.close();
-                        pstUPCCAb.close();
 
-                        PreparedStatement pstUPBIA = con
-                                .prepareStatement("select cod_servicio,rowid from bi_abonadoservicio where cod_abonado =? and fec_hasta is null");
-                        PreparedStatement pstUPBIAb = con.prepareStatement("UPDATE BI_ABONADOSERVICIO SET FEC_HASTA=? WHERE ROWID =?");
-                        pstUPBIA.setInt(1, oFijo.iCodAbonado);
-                        ResultSet rsUPBIA = pstUPBIA.executeQuery();
-                        while (rsUPBIA.next()) {
-                            if (oS.contains(rsUPBIA.getString(1))) {
-                                pstUPBIAb.setDate(1, oFijo.FEC_DESDE_SERV);
-                                pstUPBIAb.setString(2, rsUPBIA.getString(2));
-                                pstUPBIAb.executeUpdate();
-                            }
-                        }
-                        rsUPBIA.close();
-                        pstUPBIA.close();
-                        pstUPBIAb.close();
                     }
+                    rsUPCCA.close();
+                    pstUPCCA.close();
+                    pstUPCCAb.close();
+
+                    PreparedStatement pstUPBIA = con
+                            .prepareStatement("select cod_servicio,rowid from bi_abonadoservicio where cod_abonado =? and fec_hasta is null");
+                    PreparedStatement pstUPBIAb = con.prepareStatement("UPDATE BI_ABONADOSERVICIO SET FEC_HASTA=? WHERE ROWID =?");
+                    pstUPBIA.setInt(1, oFijo.iCodAbonado);
+                    ResultSet rsUPBIA = pstUPBIA.executeQuery();
+                    while (rsUPBIA.next()) {
+                        if (oS.contains(rsUPBIA.getString(1))) {
+                            pstUPBIAb.setDate(1, oFijo.FEC_DESDE_SERV);
+                            pstUPBIAb.setString(2, rsUPBIA.getString(2));
+                            pstUPBIAb.executeUpdate();
+
+                            logUpdateBIAbonadoServicio(rsUPBIA.getString(2), oFijo.FEC_DESDE_SERV);
+                        }
+                    }
+                    rsUPBIA.close();
+                    pstUPBIA.close();
+                    pstUPBIAb.close();
                 }
             }
         }
@@ -1306,5 +1454,89 @@ public class SUBSCRIBERS {
         // }
 
         System.out.println(String.format("Cargado %d abonadosBloqueados", abonadosBloqueados.size()));
+    }
+
+    private void logUpdateBIAbonadoServicio(String rowid, Date fecHasta) throws IOException {
+
+        if (simulacion)
+            return;
+
+        String pathLogFile = "/home/gossan/DWH/logs/SUBSCRIBERS_UpdateBIAbonadoServicio_"
+                + new SimpleDateFormat(PATTERN_LOG_FILE_YYYY_MM_DD).format(new java.util.Date());
+
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(pathLogFile, true), StandardCharsets.UTF_8)) {
+            writer.write(String.format("%s;%s;", rowid, new SimpleDateFormat(PATTERN_LOG_DATE).format(fecHasta)));
+            writer.write(LF);
+        }
+    }
+
+    private void logUpdateCCAbonadoServicio(String rowid, Date fecHasta) throws IOException {
+
+        if (simulacion)
+            return;
+
+        String pathLogFile = "/home/gossan/DWH/logs/SUBSCRIBERS_UpdateCCAbonadoServicio_"
+                + new SimpleDateFormat(PATTERN_LOG_FILE_YYYY_MM_DD).format(new java.util.Date());
+
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(pathLogFile, true), StandardCharsets.UTF_8)) {
+            writer.write(String.format("%s;%s;", rowid, new SimpleDateFormat(PATTERN_LOG_DATE).format(fecHasta)));
+            writer.write(LF);
+        }
+    }
+
+    private void logInsertCCAbonadoServicio(int codAbonado, long codServicio, int codSec) throws IOException {
+
+        if (simulacion)
+            return;
+
+        String pathLogFile = "/home/gossan/DWH/logs/SUBSCRIBERS_InsertCCAbonadoServicio_"
+                + new SimpleDateFormat(PATTERN_LOG_FILE_YYYY_MM_DD).format(new java.util.Date());
+
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(pathLogFile, true), StandardCharsets.UTF_8)) {
+            writer.write(String.format("%d;%d;%d;", codAbonado, codServicio, codSec));
+            writer.write(LF);
+        }
+    }
+
+    private void logInsertBIAbonadoServicio(int codAbonado, long codServicio, int codSec) throws IOException {
+
+        if (simulacion)
+            return;
+
+        String pathLogFile = "/home/gossan/DWH/logs/SUBSCRIBERS_InsertBIAbonadoServicio_"
+                + new SimpleDateFormat(PATTERN_LOG_FILE_YYYY_MM_DD).format(new java.util.Date());
+
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(pathLogFile, true), StandardCharsets.UTF_8)) {
+            writer.write(String.format("%d;%d;%d;", codAbonado, codServicio, codSec));
+            writer.write(LF);
+        }
+    }
+
+    private void logInsertCCAbonado(int codAbonado, String codPaquete, Date fecDesde) throws IOException {
+
+        if (simulacion)
+            return;
+
+        String pathLogFile = "/home/gossan/DWH/logs/SUBSCRIBERS_InsertCCAbonado_"
+                + new SimpleDateFormat(PATTERN_LOG_FILE_YYYY_MM_DD).format(new java.util.Date());
+
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(pathLogFile, true), StandardCharsets.UTF_8)) {
+            writer.write(String.format("%d;%s;%s;", codAbonado, codPaquete, new SimpleDateFormat(PATTERN_LOG_DATE).format(fecDesde)));
+            writer.write(LF);
+        }
+    }
+
+    private void logInsertBIAbonado(int codAbonado, String codPaquete, Date fecDesde) throws IOException {
+
+        if (simulacion)
+            return;
+
+        String pathLogFile = "/home/gossan/DWH/logs/SUBSCRIBERS_InsertBIAbonado_"
+                + new SimpleDateFormat(PATTERN_LOG_FILE_YYYY_MM_DD).format(new java.util.Date());
+
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(pathLogFile, true), StandardCharsets.UTF_8)) {
+            writer.write(String.format("%d;%s;%s;", codAbonado, codPaquete, new SimpleDateFormat(PATTERN_LOG_DATE).format(fecDesde)));
+            writer.write(LF);
+        }
     }
 }
