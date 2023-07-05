@@ -28,8 +28,8 @@ public class ReaderCSV implements IReader {
 
     public ReaderCSV() {
         charset = StandardCharsets.UTF_8;
-        separator = CSVReader.DEFAULT_SEPARATOR;
-        quoteCharacter = CSVReader.DEFAULT_QUOTE_CHARACTER;
+        separator = CSVReader.DEFAULT_SEPARATOR_CHAR;
+        quoteCharacter = CSVReader.DEFAULT_QUOTE_CHAR;
         skipLine = CSVReader.DEFAULT_SKIP_LINES;
     }
 
