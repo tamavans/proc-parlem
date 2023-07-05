@@ -17,26 +17,33 @@ public class CSVReader implements Closeable {
 
     private boolean hasNext = true;
 
-    private char separator;
+    private char separatorChar;
 
-    private char quotechar;
+    private char quoteChar;
 
     private int skipLines;
 
     private boolean linesSkiped;
 
+    private char escapeCharacter;
+
     /** The default separator to use if none is supplied to the constructor. */
-    public static final char DEFAULT_SEPARATOR = ',';
+    public static final char DEFAULT_SEPARATOR_CHAR = ',';
 
     /**
      * The default quote character to use if none is supplied to the constructor.
      */
-    public static final char DEFAULT_QUOTE_CHARACTER = '"';
+    public static final char DEFAULT_QUOTE_CHAR = '"';
 
     /**
      * The default line to start reading.
      */
     public static final int DEFAULT_SKIP_LINES = 0;
+
+    /**
+     * The default escape character to use if none is supplied to the constructor.
+     */
+    public static final char DEFAULT_ESCAPE_QUOTE_CHAR = '\\';
 
     /**
      * Constructs CSVReader using a comma for the separator.
@@ -45,11 +52,15 @@ public class CSVReader implements Closeable {
      *            the reader to an underlying CSV source.
      */
     public CSVReader(Reader reader) {
-        this(reader, DEFAULT_SEPARATOR, DEFAULT_QUOTE_CHARACTER, DEFAULT_SKIP_LINES);
+        this(reader, DEFAULT_SEPARATOR_CHAR, DEFAULT_QUOTE_CHAR, DEFAULT_SKIP_LINES);
     }
 
-    public CSVReader(Reader reader, char sSep) {
-        this(reader, sSep, DEFAULT_QUOTE_CHARACTER, DEFAULT_SKIP_LINES);
+    public CSVReader(Reader reader, char separatorChar) {
+        this(reader, separatorChar, DEFAULT_QUOTE_CHAR, DEFAULT_SKIP_LINES);
+    }
+
+    public CSVReader(Reader reader, char separatorChar, char quoteChar, int skipLines) {
+        this(reader, separatorChar, quoteChar, skipLines, DEFAULT_ESCAPE_QUOTE_CHAR);
     }
 
     /**
@@ -57,18 +68,21 @@ public class CSVReader implements Closeable {
      * 
      * @param reader
      *            the reader to an underlying CSV source.
-     * @param separator
+     * @param separatorChar
      *            the delimiter to use for separating entries
-     * @param quotechar
+     * @param quoteChar
      *            the character to use for quoted elements
-     * @param line
+     * @param skipLines
      *            the line number to skip for start reading
+     * @param escapeQuoteChar
+     *            escape character to use
      */
-    public CSVReader(Reader reader, char separator, char quotechar, int line) {
+    public CSVReader(Reader reader, char separatorChar, char quoteChar, int skipLines, char escapeQuoteChar) {
         this.br = new BufferedReader(reader);
-        this.separator = separator;
-        this.quotechar = quotechar;
-        this.skipLines = line;
+        this.separatorChar = separatorChar;
+        this.quoteChar = quoteChar;
+        this.skipLines = skipLines;
+        this.escapeCharacter = escapeQuoteChar;
     }
 
     /**
@@ -121,7 +135,7 @@ public class CSVReader implements Closeable {
             return null;
         }
 
-        List<String> tokensOnThisLine = new ArrayList<String>();
+        List<String> tokensOnThisLine = new ArrayList<>();
         StringBuffer sb = new StringBuffer();
         boolean inQuotes = false;
         do {
@@ -135,12 +149,12 @@ public class CSVReader implements Closeable {
             for (int i = 0; i < nextLine.length(); i++) {
 
                 char c = nextLine.charAt(i);
-                if (c == quotechar) {
+                if ((c == quoteChar && (i == 0 || nextLine.charAt(i - 1) != escapeCharacter))) {
                     // this gets complex... the quote may end a quoted block, or escape another quote.
                     // do a 1-char lookahead:
                     if (inQuotes // we are in quotes, therefore there can be escaped quotes in here.
                             && nextLine.length() > (i + 1) // there is indeed another character to check.
-                            && nextLine.charAt(i + 1) == quotechar) { // ..and that char. is a quote also.
+                            && nextLine.charAt(i + 1) == quoteChar) { // ..and that char. is a quote also.
                         // we have two quote chars in a row == one quote char, so consume them both and
                         // put one on the token. we do *not* exit the quoted text.
                         sb.append(nextLine.charAt(i + 1));
@@ -149,15 +163,17 @@ public class CSVReader implements Closeable {
                         inQuotes = !inQuotes;
                         // the tricky case of an embedded quote in the middle: a,bc"d"ef,g
                         if (i > 2 // not on the begining of the line
-                                && nextLine.charAt(i - 1) != this.separator // not at the begining of an escape sequence
-                                && nextLine.length() > (i + 1) && nextLine.charAt(i + 1) != this.separator // not at the end of an escape sequence
+                                && nextLine.charAt(i - 1) != separatorChar // not at the begining of an escape sequence
+                                && nextLine.length() > (i + 1) && nextLine.charAt(i + 1) != separatorChar // not at the end of an escape sequence
                         ) {
                             sb.append(c);
                         }
                     }
-                } else if (c == separator && !inQuotes) {
+                } else if (c == separatorChar && !inQuotes) {
                     tokensOnThisLine.add(sb.toString());
                     sb = new StringBuffer(); // start work on next token
+                } else if (c == escapeCharacter && nextLine.charAt(i + 1) == quoteChar) {
+                    // Nos saltamos el carácter
                 } else {
                     sb.append(c);
                 }
