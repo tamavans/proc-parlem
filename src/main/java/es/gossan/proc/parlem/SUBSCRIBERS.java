@@ -1172,6 +1172,7 @@ public class SUBSCRIBERS {
 
                         logInsertCCAbonado(oFijo.iCodAbonado, sPaq1[0], oFijo.FEC_DESDE_SERV);
 
+                        insertMessageAltaAbonado(con, oFijo.iCodAbonado);
                     }
                     rsSAbo.close();
                     PstSAbo.close();
@@ -1537,6 +1538,18 @@ public class SUBSCRIBERS {
         try (Writer writer = new OutputStreamWriter(new FileOutputStream(pathLogFile, true), StandardCharsets.UTF_8)) {
             writer.write(String.format("%d;%s;%s;", codAbonado, codPaquete, new SimpleDateFormat(PATTERN_LOG_DATE).format(fecDesde)));
             writer.write(LF);
+        }
+    }
+
+    private void insertMessageAltaAbonado(Connection connection, int codAbonado) throws SQLException {
+
+        if (simulacion)
+            return;
+
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO MQ_MESSAGES (ID, QUEUE, MESSAGE, STATUS, DATE_IN, COD_EX) VALUES (MQ_SEQ_MESSAGES.NEXTVAL, 8, '{\"codAbonado\":?}', 0, SYSDATE, 0)")) {
+            ps.setInt(1, codAbonado);
+            ps.executeUpdate();
         }
     }
 }

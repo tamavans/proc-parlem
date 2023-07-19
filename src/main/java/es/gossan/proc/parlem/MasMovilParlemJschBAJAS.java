@@ -8,6 +8,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -21,6 +22,7 @@ public class MasMovilParlemJschBAJAS {
     private static final String LF = "\n";
     private static final String COLUMNA_MSISDN = "MSISDN";
     private static final String COLUMNA_COD_ABONADO = "COD_ABONADO";
+    private static final String COLUMNA_COD_CLIENTE = "COD_CLIENTE";
 
     public static void main(String[] args) {
         DateTime fechaDesdeAplicarBaja;
@@ -116,12 +118,15 @@ public class MasMovilParlemJschBAJAS {
                                             psUpdateBiAbonados.executeUpdate();
 
                                             String log = String.format("Baja línea %s, cliente %s, abonado %s", rsBajasDWH.getString(COLUMNA_MSISDN),
-                                                    rsFindAbonadoGossan.getString("COD_CLIENTE"), rsFindAbonadoGossan.getString(COLUMNA_COD_ABONADO));
+                                                    rsFindAbonadoGossan.getString(COLUMNA_COD_CLIENTE),
+                                                    rsFindAbonadoGossan.getString(COLUMNA_COD_ABONADO));
 
                                             System.out.println(log);
 
                                             writer.write(log);
                                             writer.write(LF);
+
+                                            insertMessageBajaAbonado(conexion, rsFindAbonadoGossan.getLong(COLUMNA_COD_ABONADO));
                                         }
                                     }
                                 }
@@ -132,6 +137,14 @@ public class MasMovilParlemJschBAJAS {
             }
         } catch (Exception op) {
             op.printStackTrace();
+        }
+    }
+
+    private static void insertMessageBajaAbonado(Connection connection, long codAbonado) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO MQ_MESSAGES (ID, QUEUE, MESSAGE, STATUS, DATE_IN, COD_EX) VALUES (MQ_SEQ_MESSAGES.NEXTVAL, 11, '{\"codAbonado\":?}', 0, SYSDATE, 0)")) {
+            ps.setLong(1, codAbonado);
+            ps.executeUpdate();
         }
     }
 }
