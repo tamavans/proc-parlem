@@ -17,7 +17,7 @@ public class File2AcumualdoArregla {
         // TODO Auto-generated method stub
         String sBaseDir = "/home/gossan/RA/Backups";
 
-        String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
+        String strConexionOra = "jdbc:oracle:thin:PARLEM/PARLEM@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
 
         Connection connOra;
         try {

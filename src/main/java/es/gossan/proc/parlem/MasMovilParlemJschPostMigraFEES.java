@@ -1,9 +1,5 @@
 package es.gossan.proc.parlem;
 
-import org.joda.time.DateTime;
-import org.joda.time.format.DateTimeFormat;
-import org.joda.time.format.DateTimeFormatter;
-
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -11,6 +7,10 @@ import java.io.InputStreamReader;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
+
+import org.joda.time.DateTime;
+import org.joda.time.format.DateTimeFormat;
+import org.joda.time.format.DateTimeFormatter;
 
 public class MasMovilParlemJschPostMigraFEES {
 
@@ -20,7 +20,7 @@ public class MasMovilParlemJschPostMigraFEES {
 
             DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
             Connection connOra;
-            String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
+            String strConexionOra = "jdbc:oracle:thin:PARLEM/PARLEM@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
 
             connOra = DriverManager.getConnection(strConexionOra);
             connOra.setAutoCommit(true);
@@ -47,7 +47,6 @@ public class MasMovilParlemJschPostMigraFEES {
                                     DateTimeFormatter formatter = DateTimeFormat.forPattern("yyyy-MM-dd HH:mm:ss");
                                     DateTime oFNow = new DateTime().minusMonths(2);
 
-
                                     PreparedStatement oPrep = connOra.prepareStatement("TRUNCATE TABLE DWH_FEES");
                                     oPrep.executeUpdate();
                                     oPrep.close();
@@ -59,7 +58,7 @@ public class MasMovilParlemJschPostMigraFEES {
                                     while ((s = brStdIn.readLine()) != null) {
                                         String[] oZalma = null;
                                         oZalma = s.split("\\|");
-                                        //System.out.println(oZalma.length + " " + s);
+                                        // System.out.println(oZalma.length + " " + s);
                                         for (int i = 0; i < oZalma.length; i++) {
                                             pstmtIns.setString(i + 1, oZalma[i]);
                                         }
@@ -67,9 +66,9 @@ public class MasMovilParlemJschPostMigraFEES {
                                         DateTime oF = formatter.parseDateTime(oZalma[8]);// movement_date
 
                                         if (oFNow.getMillis() < oF.getMillis()) {
-                                            if (oZalma[10].equals("71") || oZalma[10].equals("83") || oZalma[10].equals("70") || oZalma[10].equals("232")
-                                                    || oZalma[10].equals("124") || oZalma[10].equals("32") || oZalma[10].equals("206")
-                                                    || oZalma[10].equals("273") || oZalma[12].startsWith("SVA"))
+                                            if (oZalma[10].equals("71") || oZalma[10].equals("83") || oZalma[10].equals("70")
+                                                    || oZalma[10].equals("232") || oZalma[10].equals("124") || oZalma[10].equals("32")
+                                                    || oZalma[10].equals("206") || oZalma[10].equals("273") || oZalma[12].startsWith("SVA"))
                                                 pstmtIns.executeUpdate();
                                         }
 

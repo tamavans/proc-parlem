@@ -38,7 +38,7 @@ public class MasMovilParlemJschBAJAS {
         }
 
         try {
-            String strConexion = "jdbc:oracle:thin:BILLING/BILLING@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
+            String strConexion = "jdbc:oracle:thin:PARLEM/PARLEM@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
 
             String pathLogFile = "/home/gossan/DWH/logs/MasMovilParlemJschBAJAS_" + new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss").format(new Date());
 

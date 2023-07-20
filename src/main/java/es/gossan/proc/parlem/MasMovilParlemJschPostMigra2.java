@@ -32,7 +32,7 @@ public class MasMovilParlemJschPostMigra2 {
 
             DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
             Connection connOra;
-            String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
+            String strConexionOra = "jdbc:oracle:thin:PARLEM/PARLEM@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
 
             connOra = DriverManager.getConnection(strConexionOra);
             connOra.setAutoCommit(true);

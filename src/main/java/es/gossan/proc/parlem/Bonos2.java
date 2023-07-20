@@ -34,7 +34,7 @@ public class Bonos2 {
         try {
             DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
 
-            String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
+            String strConexionOra = "jdbc:oracle:thin:PARLEM/PARLEM@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
             int codPeriodo = Integer.parseInt(args[0]);
 
             try (Connection connection = DriverManager.getConnection(strConexionOra)) {

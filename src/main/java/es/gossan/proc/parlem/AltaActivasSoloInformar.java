@@ -1,26 +1,22 @@
 package es.gossan.proc.parlem;
 
-import com.jcraft.jsch.Channel;
-import com.jcraft.jsch.JSchException;
-import com.jcraft.jsch.Session;
-import com.jcraft.jsch.SftpException;
-import okhttp3.*;
-import okhttp3.Request.Builder;
-import okhttp3.logging.HttpLoggingInterceptor;
-import okhttp3.logging.HttpLoggingInterceptor.Level;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.TreeSet;
+import java.util.Vector;
+
 import org.joda.time.DateTime;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 import org.json.simple.JSONObject;
 
-import javax.net.ssl.*;
-import java.io.IOException;
-import java.security.cert.CertificateException;
-import java.sql.Connection;
-import java.sql.*;
-import java.util.TreeSet;
-import java.util.Vector;
-import java.util.concurrent.TimeUnit;
+import com.jcraft.jsch.Channel;
+import com.jcraft.jsch.JSchException;
+import com.jcraft.jsch.Session;
+import com.jcraft.jsch.SftpException;
 
 public class AltaActivasSoloInformar {
 
@@ -36,7 +32,7 @@ public class AltaActivasSoloInformar {
 
             DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
             Connection connOra;
-            String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
+            String strConexionOra = "jdbc:oracle:thin:PARLEM/PARLEM@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";
 
             connOra = DriverManager.getConnection(strConexionOra);
             connOra.setAutoCommit(true);
@@ -57,7 +53,6 @@ public class AltaActivasSoloInformar {
 
             PreparedStatement pstmtDir = connOra.prepareStatement(
                     "select * from cc_direccion_cliente a, cc_direccion b where cod_cliente=? and a.cod_direccion=b.cod_direccion and cod_tipo_direccion=4");
-
 
             TreeSet<String> oC = new TreeSet<String>();
             DateTimeFormatter fmt = DateTimeFormat.forPattern("dd/MM/yyyy HH:mm:ss");
@@ -86,7 +81,7 @@ public class AltaActivasSoloInformar {
                         rsCus.close();
                     }
                     rsAc.close();
-                    //System.out.println(rs.getString("MSISDN") + ";" + rs.getString("PRODUCT_NAME") + ";" + sNIFCIF);
+                    // System.out.println(rs.getString("MSISDN") + ";" + rs.getString("PRODUCT_NAME") + ";" + sNIFCIF);
                     psmtClis.setString(1, sNIFCIF);
                     ResultSet rsCl1 = psmtClis.executeQuery();
                     if (rsCl1.next()) {
@@ -134,10 +129,7 @@ public class AltaActivasSoloInformar {
 
                             oPrincipal.put("fecInstalacion", oFechaInstalacion.getMillis());
 
-
-
                             System.out.println(rs.getString("MSISDN") + " " + iCodCliente + " " + oFechaInstalacion.toString());
-
 
                         }
 
@@ -145,15 +137,13 @@ public class AltaActivasSoloInformar {
                         System.out.println("NO " + rs.getString("MSISDN") + ";" + rs.getString("PRODUCT_NAME") + ";" + sNIFCIF);
                     rsCl1.close();
                 } else {
-                    //System.out.println("La encuentra");
+                    // System.out.println("La encuentra");
                 }
                 rsC.close();
             }
             rs.close();
 
-
-
-        } catch (SQLException  op) {
+        } catch (SQLException op) {
             op.printStackTrace();
         }
     }

@@ -81,7 +81,7 @@ public class MasMovilParlemSincroniza2a2v4a {
             DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
 
             Connection connOra;
-            String strConexionOra = "jdbc:oracle:thin:BILLING/BILLING@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";// 1977
+            String strConexionOra = "jdbc:oracle:thin:PARLEM/PARLEM@GOSSAN?TNS_ADMIN=/home/gossan/resources/config";// 1977
 
             connOra = DriverManager.getConnection(strConexionOra);
             connOra.setAutoCommit(true);
