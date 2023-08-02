@@ -142,8 +142,8 @@ public class MasMovilParlemJschBAJAS {
 
     private static void insertMessageBajaAbonado(Connection connection, long codAbonado) throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement(
-                "INSERT INTO MQ_MESSAGES (ID, QUEUE, MESSAGE, STATUS, DATE_IN, COD_EX) VALUES (MQ_SEQ_MESSAGES.NEXTVAL, 11, '{\"codAbonado\":?}', 0, SYSDATE, 0)")) {
-            ps.setLong(1, codAbonado);
+                "INSERT INTO MQ_MESSAGES (ID, QUEUE, MESSAGE, STATUS, DATE_IN, COD_EX) VALUES (MQ_SEQ_MESSAGES.NEXTVAL, 11, '{\"codAbonado\":"
+                        + codAbonado + "}', 0, SYSDATE, 0)")) {
             ps.executeUpdate();
         }
     }
