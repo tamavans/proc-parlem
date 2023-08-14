@@ -768,6 +768,8 @@ public class Cdrs {
         boolean solapeGlobal = false;
 
         do {
+            solapeGlobal = false;
+
             if (listRangoFecha.size() > 1) {
 
                 List<RangoFecha> listRangoFechaTemp = new ArrayList<>();
@@ -776,7 +778,7 @@ public class Cdrs {
 
                     boolean solape = false;
 
-                    for (int j = i + 1; i <= listRangoFecha.size() - 1; j++) {
+                    for (int j = i + 1; j <= listRangoFecha.size() - 1; j++) {
 
                         if (OffsetDateTimeUtils.overlapIntervalo(listRangoFecha.get(i).fecDesde, //
                                 listRangoFecha.get(i).fecHasta, //
