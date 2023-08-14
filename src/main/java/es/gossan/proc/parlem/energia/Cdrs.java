@@ -772,11 +772,11 @@ public class Cdrs {
 
                 List<RangoFecha> listRangoFechaTemp = new ArrayList<>();
 
-                for (int i = 0; i < listRangoFecha.size(); i++) {
+                for (int i = 0; i <= listRangoFecha.size() - 2; i++) {
 
                     boolean solape = false;
 
-                    for (int j = i + 1; i < listRangoFecha.size() - 1; j++) {
+                    for (int j = i + 1; i <= listRangoFecha.size() - 1; j++) {
 
                         if (OffsetDateTimeUtils.overlapIntervalo(listRangoFecha.get(i).fecDesde, //
                                 listRangoFecha.get(i).fecHasta, //
