@@ -772,7 +772,7 @@ public class Cdrs {
 
                 List<RangoFecha> listRangoFechaTemp = new ArrayList<>();
 
-                for (int i = 0; i < listRangoFecha.size() - 2; i++) {
+                for (int i = 0; i < listRangoFecha.size(); i++) {
 
                     boolean solape = false;
 
