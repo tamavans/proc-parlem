@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -77,6 +78,24 @@ public class Cdrs {
 
         public void setFecHasta(OffsetDateTime fecHasta) {
             this.fecHasta = fecHasta;
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null || getClass() != obj.getClass()) {
+                return false;
+            }
+
+            RangoFecha rangoFecha = (RangoFecha) obj;
+            return Objects.equals(fecDesde, rangoFecha.fecDesde) && Objects.equals(fecHasta, rangoFecha.fecHasta);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(fecDesde, fecHasta);
         }
     }
 
@@ -760,7 +779,9 @@ public class Cdrs {
                     rangoFecha.setFecHasta(fecHastaDescuento);
                 }
 
-                listRangoFecha.add(rangoFecha);
+                if (!listRangoFecha.contains(rangoFecha)) {
+                    listRangoFecha.add(rangoFecha);
+                }
             }
         }
 
@@ -802,11 +823,13 @@ public class Cdrs {
                                 rangoFecha.setFecHasta(listRangoFecha.get(j).getFecHasta());
                             }
 
-                            listRangoFechaTemp.add(rangoFecha);
+                            if (!listRangoFechaTemp.contains(rangoFecha)) {
+                                listRangoFechaTemp.add(rangoFecha);
+                            }
                         }
                     }
 
-                    if (!solape) {
+                    if (!solape && !listRangoFechaTemp.contains(listRangoFecha.get(i))) {
                         listRangoFechaTemp.add(listRangoFecha.get(i));
                     }
                 }
