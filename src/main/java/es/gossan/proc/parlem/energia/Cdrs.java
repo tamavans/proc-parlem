@@ -60,6 +60,9 @@ import es.gossan.it.rest.client.ApiException;
 
 public class Cdrs {
 
+    private static final String PATTERN_YYYYMMDDHHMMSS = "yyyyMMddHHmmss";
+    private static final String TIME_000000 = "000000";
+
     private class RangoFecha {
         private OffsetDateTime fecDesde;
         private OffsetDateTime fecHasta;
@@ -515,7 +518,66 @@ public class Cdrs {
 
             @Override
             public void accept(List<String> cdrRow) {
-                mapCdrRow.put(limpiarCadenaNull(cdrRow.get(KEY_CDR_FISCALIDNUMBER)), cdrRow);
+
+                if (mapCdrRow.containsKey(cdrRow.get(KEY_CDR_FISCALIDNUMBER))) {
+                    OffsetDateTime fecDesdeDescuento;
+                    String date = limpiarCadenaNull(cdrRow.get(KEY_CDR_FECHAALTAENERGIA));
+
+                    if (StringUtils.isBlank(date)) {
+                        fecDesdeDescuento = null;
+                    } else {
+                        fecDesdeDescuento = OffsetDateTimeUtils.parse(date + TIME_000000, PATTERN_YYYYMMDDHHMMSS);
+                    }
+
+                    OffsetDateTime fecHastaDescuento;
+                    date = limpiarCadenaNull(cdrRow.get(KEY_CDR_FECHABAJAENERGIA));
+
+                    if (StringUtils.isBlank(date)) {
+                        fecHastaDescuento = null;
+                    } else {
+                        fecHastaDescuento = OffsetDateTimeUtils.parse(date + TIME_000000, PATTERN_YYYYMMDDHHMMSS);
+                    }
+
+                    List<String> cdrRowMap = mapCdrRow.get(cdrRow.get(KEY_CDR_FISCALIDNUMBER));
+
+                    OffsetDateTime fecDesdeDescuentoMap;
+                    date = limpiarCadenaNull(cdrRowMap.get(KEY_CDR_FECHAALTAENERGIA));
+
+                    if (StringUtils.isBlank(date)) {
+                        fecDesdeDescuentoMap = null;
+                    } else {
+                        fecDesdeDescuentoMap = OffsetDateTimeUtils.parse(date + TIME_000000, PATTERN_YYYYMMDDHHMMSS);
+                    }
+
+                    OffsetDateTime fecHastaDescuentoMap;
+                    date = limpiarCadenaNull(cdrRowMap.get(KEY_CDR_FECHABAJAENERGIA));
+
+                    if (StringUtils.isBlank(date)) {
+                        fecHastaDescuentoMap = null;
+                    } else {
+                        fecHastaDescuentoMap = OffsetDateTimeUtils.parse(date + TIME_000000, PATTERN_YYYYMMDDHHMMSS);
+                    }
+
+                    // Nos quedamos con la fecha desde menor
+                    if (fecDesdeDescuento != null && fecDesdeDescuentoMap != null) {
+                        if (fecDesdeDescuento.compareTo(fecDesdeDescuentoMap) < 0) {
+                            cdrRowMap.set(KEY_CDR_FECHAALTAENERGIA, cdrRow.get(KEY_CDR_FECHAALTAENERGIA));
+                        }
+                    } else if (fecDesdeDescuento != null) {
+                        cdrRowMap.set(KEY_CDR_FECHAALTAENERGIA, cdrRow.get(KEY_CDR_FECHAALTAENERGIA));
+                    }
+
+                    // Nos quedamos con la fecha desde mayor o nula
+                    if (fecHastaDescuento != null && fecHastaDescuentoMap != null) {
+                        if (fecHastaDescuento.compareTo(fecHastaDescuentoMap) > 0) {
+                            cdrRowMap.set(KEY_CDR_FECHABAJAENERGIA, cdrRow.get(KEY_CDR_FECHABAJAENERGIA));
+                        }
+                    } else if (fecHastaDescuento == null && fecHastaDescuentoMap != null) {
+                        cdrRowMap.set(KEY_CDR_FECHABAJAENERGIA, cdrRow.get(KEY_CDR_FECHABAJAENERGIA));
+                    }
+                } else {
+                    mapCdrRow.put(limpiarCadenaNull(cdrRow.get(KEY_CDR_FISCALIDNUMBER)), cdrRow);
+                }
             }
         });
     }
@@ -529,7 +591,7 @@ public class Cdrs {
         if (StringUtils.isBlank(date)) {
             fecDesdeDescuento = null;
         } else {
-            fecDesdeDescuento = OffsetDateTimeUtils.parse(date + "000000", "yyyyMMddHHmmss");
+            fecDesdeDescuento = OffsetDateTimeUtils.parse(date + TIME_000000, PATTERN_YYYYMMDDHHMMSS);
         }
 
         OffsetDateTime fecHastaDescuento;
@@ -538,7 +600,7 @@ public class Cdrs {
         if (StringUtils.isBlank(date)) {
             fecHastaDescuento = null;
         } else {
-            fecHastaDescuento = OffsetDateTimeUtils.parse(date + "000000", "yyyyMMddHHmmss");
+            fecHastaDescuento = OffsetDateTimeUtils.parse(date + TIME_000000, PATTERN_YYYYMMDDHHMMSS);
         }
 
         aplicarDescuentoEnergia(cliente, fecDesdeDescuento, fecHastaDescuento);
