@@ -5,6 +5,12 @@
 	<packaging>jar</packaging>
 	<name>proc-parlem</name>
 	<version>1.0.0</version>
+	<repositories>
+		<repository>
+			<id>central</id>
+			<url>https://repo1.maven.org/maven2/</url>
+		</repository>
+	</repositories>
 	<build>
 		<finalName>proc-parlem</finalName>
 		<plugins>
@@ -92,9 +98,9 @@
 			<version>2.10.8</version>
 		</dependency>
 		<dependency>
-			<groupId>com.oracle</groupId>
+			<groupId>com.oracle.database.jdbc</groupId>
 			<artifactId>ojdbc8</artifactId>
-			<version>18.3.0.0.0</version>
+			<version>21.1.0.0</version>
 		</dependency>
 		<dependency>
 			<groupId>com.github.junrar</groupId>
