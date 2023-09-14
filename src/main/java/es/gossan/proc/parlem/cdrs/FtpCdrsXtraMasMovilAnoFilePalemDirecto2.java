@@ -11,6 +11,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Date;
 
 import org.joda.time.DateTime;
@@ -50,6 +51,9 @@ public class FtpCdrsXtraMasMovilAnoFilePalemDirecto2 {
         public double dKb = 0.0;
         public String sDuracion2;
     }
+
+    // A petición de Ferran los destino 010 tendrán importe 0
+    private String[] destinosImporte0 = { "010" };
 
     public void getListing(String s2, String s1, String sCodPeriodo) {
         String sReg = "";
@@ -146,6 +150,11 @@ public class FtpCdrsXtraMasMovilAnoFilePalemDirecto2 {
                             // System.out.println(oZalma[8].replaceAll(",", "."));
                             oRegistro.sPrecio = "" + (new Double(oZalma[8].replaceAll(",", ".")).doubleValue()); // el campo 9 es iva
                             oRegistro.dPrecio = new Double(oZalma[8].replaceAll(",", ".")).doubleValue();
+
+                            if (Arrays.binarySearch(destinosImporte0, oRegistro.sDestino) > -1) {
+                                oRegistro.dPrecio = 0;
+                                oRegistro.sPrecio = "0";
+                            }
 
                             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
 
