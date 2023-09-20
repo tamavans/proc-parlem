@@ -1437,22 +1437,15 @@ public class SUBSCRIBERS {
     }
 
     private void cargarAbonadosBloqueados(Connection conexion) throws SQLException {
-        // String sql = "SELECT COD_ABONADO FROM CC_ABONADOS A WHERE A.COD_SEC = (SELECT MAX (A_.COD_SEC) FROM CC_ABONADOS A_ WHERE A_.COD_ABONADO =
-        // A.COD_ABONADO) AND EXISTS (SELECT * FROM CC_ABONADO_SERVICIO ASE WHERE ASE.COD_SEC = (SELECT MAX (ASE_.COD_SEC) FROM CC_ABONADO_SERVICIO
-        // ASE_ WHERE ASE_.COD_SERVICIO = ASE.COD_SERVICIO AND ASE_.COD_ABONADO = ASE.COD_ABONADO) AND '01/03/2023' >= ASE.FEC_DESDE AND '01/03/2023'
-        // < NVL (ASE.FEC_HASTA, '01/01/4000') AND ASE.COD_ABONADO = A.COD_ABONADO AND ASE.COD_SERVICIO IN (SELECT COD_SERVICIO FROM
-        // MK_PAQUETE_SERVICIO PS WHERE PS.COD_SEC = (SELECT MAX (PS_.COD_SEC) FROM MK_PAQUETE_SERVICIO PS_ WHERE PS_.COD_PAQUETE = PS.COD_PAQUETE AND
-        // PS_.COD_SERVICIO = PS.COD_SERVICIO) AND PS.COD_PAQUETE = A.COD_PAQUETE AND '01/03/2023' >= PS.FEC_DESDE AND '01/03/2023' < NVL
-        // (PS.FEC_HASTA, '01/01/4000')) AND ASE.COD_SERVICIO IN (30157))";
+        String sql = "SELECT A.COD_ABONADO FROM CC_ABONADOS A WHERE A.COD_SEC = (SELECT MAX (A_.COD_SEC) FROM CC_ABONADOS A_ WHERE A_.COD_ABONADO = A.COD_ABONADO) AND A.COD_PAQUETE IN (10093,10097,50000,50001,50002,50005,50006,50007,50008,70013,70052,70033,60001,70000,70032,70028,70025,50009,70035,70048,70023,70003,70005,70018,70027,70017,70034,70008,70030,70047,70037,70007,70038,70050,60002,70002,60003,60004,70009,70020,60005,70026,70010,70012,70016,70045,70044,70046,70040,70019,70014,60006,70004,70006,70029,70036,70011,70053,70021,70031,50017,50012,50013,50016,50015,50014,50011,50018,70024,70015)";
+        try (PreparedStatement ps = conexion.prepareStatement(sql);
 
-        // try (PreparedStatement ps = conexion.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
 
-        // ResultSet rs = ps.executeQuery()) {
-
-        // while (rs.next()) {
-        // abonadosBloqueados.add(rs.getInt("COD_ABONADO"));
-        // }
-        // }
+            while (rs.next()) {
+                abonadosBloqueados.add(rs.getInt("COD_ABONADO"));
+            }
+        }
 
         System.out.println(String.format("Cargado %d abonadosBloqueados", abonadosBloqueados.size()));
     }

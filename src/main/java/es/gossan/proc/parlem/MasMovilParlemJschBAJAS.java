@@ -57,7 +57,7 @@ public class MasMovilParlemJschBAJAS {
                                     "select * from DWH_SUBSCRIPTION where msisdn=? and  status_id in (7,3,10) and id_product not in ('501','502','504','505','506','508','510','513','525','526','530','531','573','574','575','5004','5025','5040')");
 
                             PreparedStatement psFindAbonadoGossan = conexion.prepareStatement(
-                                    "select * from CC_ABONADOS a where COD_PAQUETE NOT IN (10093,10097,50000,50001,50002,50005,50006,50007,50008) AND TXT_TERMiNaL=? and fec_instalacion is not null and fec_hasta is null and cod_sec in (select max(cod_sec) from cc_abonados b where b.cod_abonado=a.cod_abonado)");
+                                    "select * from CC_ABONADOS a where COD_PAQUETE NOT IN (10093,10097,50000,50001,50002,50005,50006,50007,50008,70013,70052,70033,60001,70000,70032,70028,70025,50009,70035,70048,70023,70003,70005,70018,70027,70017,70034,70008,70030,70047,70037,70007,70038,70050,60002,70002,60003,60004,70009,70020,60005,70026,70010,70012,70016,70045,70044,70046,70040,70019,70014,60006,70004,70006,70029,70036,70011,70053,70021,70031,50017,50012,50013,50016,50015,50014,50011,50018,70024,70015) AND TXT_TERMiNaL=? and fec_instalacion is not null and fec_hasta is null and cod_sec in (select max(cod_sec) from cc_abonados b where b.cod_abonado=a.cod_abonado)");
 
                             PreparedStatement psUpdateCcAbonadoServicio = conexion.prepareStatement(
                                     "update CC_ABONADO_servicio set fec_hasta =?,fec_baja=?   where fec_hasta is null and cod_abonado=?");
