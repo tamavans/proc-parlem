@@ -190,7 +190,7 @@ public class FtpCdrsXtraMasMovilAnoFilePalemDirecto2 {
                                         // pstmtIns.setString(3,"0");
                                         long iDuracion = 0;
                                         try {
-                                            iDuracion = (long) Math.ceil((new Double(oRegistro.sDuracion).doubleValue() / 1024));
+                                            iDuracion = (long) Math.ceil((new Double(oRegistro.sDuracion).doubleValue()));
                                         } catch (NumberFormatException a) {
                                             a.printStackTrace();
                                         }
