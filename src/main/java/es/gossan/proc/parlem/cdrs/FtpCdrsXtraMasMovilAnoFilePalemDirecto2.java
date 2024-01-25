@@ -188,9 +188,9 @@ public class FtpCdrsXtraMasMovilAnoFilePalemDirecto2 {
                                          * if (oZalma[3].toLowerCase().contains("internet")) {
                                          */
                                         // pstmtIns.setString(3,"0");
-                                        int iDuracion = 0;
+                                        long iDuracion = 0;
                                         try {
-                                            iDuracion = (int) Math.ceil((new Double(oRegistro.sDuracion).doubleValue()));
+                                            iDuracion = (long) Math.ceil((new Double(oRegistro.sDuracion).doubleValue() / 1024));
                                         } catch (NumberFormatException a) {
                                             a.printStackTrace();
                                         }
@@ -223,8 +223,8 @@ public class FtpCdrsXtraMasMovilAnoFilePalemDirecto2 {
                                     while (rsAbo.next()) {
 
                                         sw = 1;
-                                        sw = LlamarLLamadaYacum(oRegistro, rsAbo.getInt("cod_ciclo"), rsAbo.getInt("COD_CLIENTE"),
-                                                rsAbo.getInt("COD_ABONADO"), "22");
+                                        sw = LlamarLLamadaYacum(oRegistro, rsAbo.getLong("cod_ciclo"), rsAbo.getLong("COD_CLIENTE"),
+                                                rsAbo.getLong("COD_ABONADO"), "22");
 
                                     }
                                     rsAbo.close();
@@ -263,7 +263,7 @@ public class FtpCdrsXtraMasMovilAnoFilePalemDirecto2 {
         }
     }
 
-    private int LlamarLLamadaYacum(cRegistro oRegistro, int iCodCiclo, int iCodCliente, int iCodAbonado, String sCodCarrier) {
+    private int LlamarLLamadaYacum(cRegistro oRegistro, long iCodCiclo, long iCodCliente, long iCodAbonado, String sCodCarrier) {
         // TODO Auto-generated method stub
         try {
             // System.out.println("sssds");
@@ -290,7 +290,7 @@ public class FtpCdrsXtraMasMovilAnoFilePalemDirecto2 {
                 FileWriter fw = new FileWriter(filename, true); // the true will append the new data
 
                 String s = oRegistro.sOrigen + ";" + oRegistro.sDestino + ";" + fmtS.print(oD) + ".0;" + fmtSHora.print(oD) + ";"
-                        + formatTime(new Integer(oRegistro.sDuracion)) + ";" + oRegistro.sPeriodo + ";" + "null;null" + ";" + fmtS.print(dt) + ".0;"
+                        + formatTime(new Long(oRegistro.sDuracion)) + ";" + oRegistro.sPeriodo + ";" + "null;null" + ";" + fmtS.print(dt) + ".0;"
                         + iCodAbonado + ";" + iCodCliente + ";" + "CABLEMOVIL" + ";" + "null;null" + ";" + oRegistro.sDetalle + ";"
                         + oRegistro.dPrecio + ";" + oRegistro.dPrecio + ";" + oRegistro.dPrecio + ";22" + ";" + fmtS.print(dt) + ".0;13" + ";-1" + ";"
                         + "3;0.0" + ";" + "null;null" + ";0" + ";" + oRegistro.sDuracion2 + ";null" + "\n";
@@ -324,7 +324,7 @@ public class FtpCdrsXtraMasMovilAnoFilePalemDirecto2 {
             // RA_ACUMULADOS
             //
             // Llamada de datos
-            if (Double.parseDouble(oRegistro.sDuracion2) > 0 && formatTime(new Integer(oRegistro.sDuracion)).equals("000000")) {
+            if (Double.parseDouble(oRegistro.sDuracion2) > 0 && formatTime(new Long(oRegistro.sDuracion)).equals("000000")) {
                 pstmtUps.setInt(1, 0);
             } else {
                 pstmtUps.setString(1, oRegistro.sDuracion);
@@ -333,7 +333,7 @@ public class FtpCdrsXtraMasMovilAnoFilePalemDirecto2 {
             pstmtUps.setDouble(2, oRegistro.dPrecio);
 
             // Llamada de datos
-            if (Double.parseDouble(oRegistro.sDuracion2) > 0 && formatTime(new Integer(oRegistro.sDuracion)).equals("000000")) {
+            if (Double.parseDouble(oRegistro.sDuracion2) > 0 && formatTime(new Long(oRegistro.sDuracion)).equals("000000")) {
                 pstmtUps.setString(3, oRegistro.sDuracion2);
                 pstmtUps.setInt(4, 0);
                 pstmtUps.setInt(5, 1);
@@ -356,7 +356,7 @@ public class FtpCdrsXtraMasMovilAnoFilePalemDirecto2 {
                 pstmtAcu.setString(3, "" + iCodCliente);
 
                 // Llamada de datos
-                if (Double.parseDouble(oRegistro.sDuracion2) > 0 && formatTime(new Integer(oRegistro.sDuracion)).equals("000000")) {
+                if (Double.parseDouble(oRegistro.sDuracion2) > 0 && formatTime(new Long(oRegistro.sDuracion)).equals("000000")) {
                     pstmtAcu.setInt(4, 0);
                     pstmtAcu.setInt(5, 0);
                 } else {
