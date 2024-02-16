@@ -133,6 +133,12 @@
 			<artifactId>gson-fire</artifactId>
 			<version>${gson-fire-version}</version>
 		</dependency>
+		<!-- ftp -->
+		<dependency>
+			<groupId>com.jscape.inet.ftp</groupId>
+			<artifactId>sftp</artifactId>
+			<version>1.0.1</version>
+		</dependency>
 		<!-- test dependencies -->
 		<dependency>
 			<groupId>junit</groupId>
