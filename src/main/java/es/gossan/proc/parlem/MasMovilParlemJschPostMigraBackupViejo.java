@@ -19,7 +19,6 @@ import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
 import com.github.junrar.Archive;
-import com.github.junrar.impl.FileVolumeManager;
 import com.github.junrar.rarfile.FileHeader;
 import com.jcraft.jsch.Channel;
 import com.jcraft.jsch.ChannelSftp;
@@ -90,6 +89,8 @@ public class MasMovilParlemJschPostMigraBackupViejo {
                     continue;
                 if (file.getFilename().contains("_1400_MB_03.rar"))
                     continue;
+                if (file.getFilename().contains("_DWH_TRAFICO_PREMIUM_MB_03.rar"))
+                    continue;
 
                 File oFExis = new File(sftp.lpwd() + "/" + file.getFilename());
 
@@ -110,10 +111,10 @@ public class MasMovilParlemJschPostMigraBackupViejo {
 
                 if (!oFExis.exists()) {
                     sftp.get(file.getFilename(), file.getFilename());
-                    // oFExis.createNewFile();
+
                     File f = new File(sftp.lpwd() + "/" + file.getFilename());
                     Archive a = null;
-                    a = new Archive(new FileVolumeManager(f));
+                    a = new Archive(f);
                     if (a != null) {
                         a.getMainHeader().print();
                         FileHeader fh = a.nextFileHeader();

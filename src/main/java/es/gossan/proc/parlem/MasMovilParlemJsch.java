@@ -18,7 +18,6 @@ import java.util.TreeSet;
 import java.util.Vector;
 
 import com.github.junrar.Archive;
-import com.github.junrar.impl.FileVolumeManager;
 import com.github.junrar.rarfile.FileHeader;
 import com.jcraft.jsch.Channel;
 import com.jcraft.jsch.ChannelSftp;
@@ -121,7 +120,7 @@ public class MasMovilParlemJsch {
                     // oFExis.createNewFile();
                     File f = new File(sftp.lpwd() + "/" + file.getFilename());
                     Archive a = null;
-                    a = new Archive(new FileVolumeManager(f));
+                    a = new Archive(f);
                     if (a != null) {
                         a.getMainHeader().print();
                         FileHeader fh = a.nextFileHeader();
@@ -373,7 +372,7 @@ public class MasMovilParlemJsch {
                     // oFExis.createNewFile();
                     File f = new File(sftp.lpwd() + "/" + file.getFilename());
                     Archive a = null;
-                    a = new Archive(new FileVolumeManager(f));
+                    a = new Archive(f);
                     if (a != null) {
                         a.getMainHeader().print();
                         FileHeader fh = a.nextFileHeader();

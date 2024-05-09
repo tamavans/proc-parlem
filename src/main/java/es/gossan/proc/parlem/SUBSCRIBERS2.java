@@ -19,7 +19,6 @@ import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
 import com.github.junrar.Archive;
-import com.github.junrar.impl.FileVolumeManager;
 import com.github.junrar.rarfile.FileHeader;
 
 public class SUBSCRIBERS2 {
@@ -202,7 +201,7 @@ public class SUBSCRIBERS2 {
 
             File f = new File(args[0]);
             Archive a = null;
-            a = new Archive(new FileVolumeManager(f));
+            a = new Archive(f);
             if (a != null) {
                 a.getMainHeader().print();
                 FileHeader fh = a.nextFileHeader();
