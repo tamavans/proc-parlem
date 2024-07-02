@@ -48,7 +48,7 @@ public class MasMovilParlemJschPostMigraBackupViejo {
             connOra = DriverManager.getConnection(strConexionOra);
             connOra.setAutoCommit(true);
 
-            String insertDWHSubs = "INSERT INTO DWH_SUBSCRIPTION (   ID_SUBSCRIPCION, ID_RATOR_SUBSCRIPTION, ID_ACCOUNT,    ICCID, ID_PRODUCT, PRODUCT_NAME,    MSISDN, DONOR_OPERATOR, ID_ORIGIN,    ORIGIN_NAME, INSTALL_DATE, INIT_DATE,    END_DATE, STATUS_ID, STATUS_NAME,    ID_DEALER, ID_SHOP, USER_ID_CUSTOMER,    EXTRACTION_DATE, SELL_DATE, LEAVING_REASON,    MOBILEOPERATORID, RESELLER) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )";
+            String insertDWHSubs = "INSERT INTO DWH_SUBSCRIPTION (   ID_SUBSCRIPCION, ID_RATOR_SUBSCRIPTION, ID_ACCOUNT,    ICCID, ID_PRODUCT, PRODUCT_NAME,    MSISDN, DONOR_OPERATOR, ID_ORIGIN,    ORIGIN_NAME, INSTALL_DATE, INIT_DATE,    END_DATE, STATUS_ID, STATUS_NAME,    ID_DEALER, ID_SHOP, USER_ID_CUSTOMER,    EXTRACTION_DATE, SELL_DATE, LEAVING_REASON,    MOBILEOPERATORID, RESELLER,IUA) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )";
             String insertDWHCust = "INSERT INTO DWH_CUSTOMER (   ID_CUSTOMER, ID_RATOR_CUSTOMER, INIT_DATE,    END_DATE, FIRST_NAME, MIDDLE_NAME,    LAST_NAME, E_MAIL, ADDRESS,    COUNTRY_NAME, ID_STATE, STATE_NAME,    POST_CODE, LOCALITY, BIRTH_DATE,    GENDER, ID_NATIONALITY, NATIONALITY,    DOCUMENT_TYPE_NAME, DOCUMENT_NUMBER, SMS_INFORMATION,    E_MAIL_INFORMATION, THIRD_PART_INFORMATION, THIRD_PART_CAMPAIGN,    NO_COMMUNICATION, EXTRACTION_DATE, MOBILEOPERATORID) VALUES ( ?, ?, ?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )";
             String insertDWHAccount = "INSERT INTO DWH_ACCOUNT ( ID_ACCOUNT, ID_CUSTOMER, ID_RATOR_ACCOUNT, ACCOUNT_NR, ID_BILLING_TYPE,             BILLING_TYPE_NAME, AUTOMATIC_PREPAID_ID, AUTOMATIC_PREPAID_TYPE, DAY_OF_MONTH, RECHARGE_AMOUNT, SOLDE_LIMIT, SCORING, FORCED_SCORING,             INIT_DATE, END_DATE) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )";
 
@@ -139,9 +139,9 @@ public class MasMovilParlemJschPostMigraBackupViejo {
                                 String s;
                                 while ((s = brStdIn.readLine()) != null) {
                                     String[] oZalma = null;
-                                    oZalma = s.split("\\|");
+                                    oZalma = (s + "|#").split("\\|");
 
-                                    for (int i = 0; i < oZalma.length; i++) {
+                                    for (int i = 0; i < 24; i++) {
                                         pstmtIns.setString(i + 1, oZalma[i]);
                                     }
                                     try {
