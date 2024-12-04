@@ -276,12 +276,9 @@ public class FtpCdrsXtraMasMovilAnoFilePalemDirecto2 {
             //
             DateTimeFormatter fmt = DateTimeFormat.forPattern("dd/MM/yyyy HH:mm:ss");
             DateTimeFormatter fmtS = DateTimeFormat.forPattern("yyyy-MM-dd HH:mm:ss");
-            DateTimeFormatter fmtSDura = DateTimeFormat.forPattern("HH:mm:ss");
             DateTimeFormatter fmtSHora = DateTimeFormat.forPattern("HHmmss");
 
             DateTime oD = fmt.parseDateTime(oRegistro.sFecha);
-            DateTime oDura = new DateTime(oRegistro.sDuracion + "1000");
-
             java.util.Date juDate = new Date();
             DateTime dt = new DateTime(juDate);
 
