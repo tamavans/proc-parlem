@@ -63,28 +63,32 @@ public class Netsuite {
         this.connection = connection;
     }
 
-    public static void main(String[] args) throws GosException, IOException {
-        String connectionString = null;
+    public static void main(String[] args) {
         try {
-            System.out.println("Obteniendo parámetro connectionString para la cadena de conexión"); // NOSONAR
-            connectionString = args[0];
-        } catch (ArrayIndexOutOfBoundsException a) {
-            System.out.println("Falta parámetro [0] connectionString para la cadena de conexión"); // NOSONAR
-        }
-
-        if (StringUtils.isNotBlank(connectionString)) {
-
-            try (Connection connection = DriverManager.getConnection(connectionString)) {
-                System.out.println("Realizando conexión con la base de datos"); // NOSONAR
-                connection.setAutoCommit(true);
-                new Netsuite(connection).ejecucion();
-            } catch (SQLException e) {
-                System.out.println("Error al conectar con la base de datos"); // NOSONAR
-                e.printStackTrace();
+            String connectionString = null;
+            try {
+                System.out.println("Obteniendo parámetro connectionString para la cadena de conexión"); // NOSONAR
+                connectionString = args[0];
+            } catch (ArrayIndexOutOfBoundsException a) {
+                System.out.println("Falta parámetro [0] connectionString para la cadena de conexión"); // NOSONAR
             }
 
-        } else {
-            System.out.println("El parámetro connectionString está en blanco"); // NOSONAR
+            if (StringUtils.isNotBlank(connectionString)) {
+
+                try (Connection connection = DriverManager.getConnection(connectionString)) {
+                    System.out.println("Realizando conexión con la base de datos"); // NOSONAR
+                    connection.setAutoCommit(true);
+                    new Netsuite(connection).ejecucion();
+                } catch (SQLException e) {
+                    System.out.println("Error al conectar con la base de datos"); // NOSONAR
+                    e.printStackTrace();
+                }
+
+            } else {
+                System.out.println("El parámetro connectionString está en blanco"); // NOSONAR
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
