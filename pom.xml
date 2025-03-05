@@ -179,6 +179,7 @@
 							<usedDependencies>
 								<dependency>org.apache.logging.log4j:log4j-slf4j-impl</dependency> <!-- Requerida por com.github.junrar -->
 							</usedDependencies>
+							<verbose>true</verbose>
 						</configuration>
 						<executions>
 							<execution>
